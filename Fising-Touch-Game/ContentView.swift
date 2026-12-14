@@ -4,13 +4,19 @@ import SwiftUI
 /// アプリ全体の画面遷移と共通状態を束ねるルートビュー。
 struct ContentView: View {
     /// 永続化済みのゲーム状態を共有するストア。
-    @StateObject private var store = GameSessionStore()
+    @StateObject private var store: GameSessionStore
     /// 釣り画面の表示状態。
     @State private var isFishingPresented = false
     /// ショップ画面の表示状態。
     @State private var isShopPresented = false
     /// エラー表示状態。
     @State private var isErrorPresented = false
+
+    /// 画面全体で使うデータの保存先を設定する。
+    /// - Parameter repository: テストで差し替える保存先。省略時は端末の保存先。
+    init(repository: UserGameDataRepository? = nil) {
+        _store = StateObject(wrappedValue: GameSessionStore(repository: repository))
+    }
 
     var body: some View {
         NavigationStack {

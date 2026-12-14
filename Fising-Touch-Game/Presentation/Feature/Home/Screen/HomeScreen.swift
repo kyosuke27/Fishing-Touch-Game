@@ -169,6 +169,7 @@ struct HomeScreen: View {
             .shadow(color: GameTheme.mainBlue.opacity(0.24), radius: 18, x: 0, y: 12)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("home.startFishing")
     }
     
     /// 進行状況カード。
@@ -222,6 +223,7 @@ struct HomeScreen: View {
                     imageName: "ShopButton"
                 )
             }
+            .accessibilityIdentifier("home.openShop")
         }
         .padding(.horizontal, 6)
     }

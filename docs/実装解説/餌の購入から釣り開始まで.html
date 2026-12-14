@@ -1,0 +1,125 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:auto;padding:1.2rem;max-width:90rem;background:#fafaf7;color:#23372e;
+font:1rem/1.75 system-ui;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.4}h2{margin-top:2rem;border-bottom:1px solid #cdd9ce}
+.reader-guide{border:1px solid #cdd9ce;border-radius:.6rem;background:#f0f6f0;padding:1rem 1.25rem}
+.reader-guide h2{margin-top:0}.reader-guide li+li{margin-top:.5rem}
+.review-pair{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.review-code{position:sticky;top:1rem;min-width:0}
+.review-code pre{background:#182b29;color:#f1f8f5;padding:1rem;border-radius:.6rem;
+margin:.45rem 0 0;max-height:calc(100vh - 5rem);overflow:auto;white-space:pre;overflow-wrap:normal}
+.review-detail{min-width:0}
+.review-detail h4{margin:1rem 0 .25rem}
+.review-detail p{margin:0;white-space:pre-wrap}
+@media(max-width:48rem){
+  body{padding:.85rem;font-size:1rem;line-height:1.8}
+  h1{font-size:1.45rem}
+  h2{font-size:1.25rem}
+  h3{font-size:1.12rem}
+  .reader-guide{padding:.85rem}
+  .review-pair{display:flex;flex-direction:column;gap:1rem;overflow:visible}
+  .review-code,.review-detail{position:static;width:100%;min-width:0;box-sizing:border-box}
+  .review-code pre{max-height:none;overflow-x:auto;overflow-y:visible;padding:.75rem;white-space:pre-wrap;overflow-wrap:anywhere}
+  .review-code code{font-size:.95rem;line-height:1.7}
+  .review-detail ol{padding-left:1.5rem}
+  .review-detail li{margin-bottom:.65rem}
+  img{max-width:100%;height:auto}
+}
+code{font: .92rem/1.7 monospace}
+.line-number{user-select:none;color:#a3c6bb}
+.syntax-keyword{color:#e3c4ff;font-weight:600}.syntax-string{color:#bde899}
+.syntax-comment{color:#a3c6bb;font-style:italic}.syntax-number{color:#ffc38a}
+article{margin-block:1.6rem}small{color:#486354}
+</style>
+<title>TF-10-01 餌の購入から釣り開始までを画面で検証</title><style>
+.review-shot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1rem}
+.review-shot-grid figure,.review-flow{margin:1rem 0;padding:.75rem;background:#eaf1eb;border-radius:.6rem}
+.review-shot-grid img{display:block;max-width:100%;height:auto}
+.review-flow ol{display:grid;gap:.55rem;padding:0 0 0 1.5rem;margin:.5rem 0}
+.review-flow li{background:#fff;padding:.3rem .65rem;border-radius:.35rem}
+.review-flow li+li{border-top:2px solid #2e6248}
+.review-code pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>TF-10-01 餌の購入から釣り開始までを画面で検証</h1><small>基準 f5dae0201c1f · test/tf-10-01-bait-flow</small>
+<section class="reader-guide" aria-labelledby="reader-guide-title">
+<h2 id="reader-guide-title">レビューはここから</h2><ol>
+<li>ショップで餌を買って選び、ホームへ戻って釣りを開始します。購入後や使い切った後も、ホームの餌と在庫が操作の直後に切り替わることを確かめます。</li>
+<li>無料のアオイソメを1個買っても、コインは500のままです。オキアミを1個買うと400になり、その1個を釣りの開始で使います。次は在庫切れの案内からショップが開けば合格です。</li>
+<li>表示が変わらないときは、まずホームの受け取ったデータと、ショップの在庫表示を照合します。釣果の保存と再起動後の復元は次の変更で検証します。</li>
+<li>XCUITestは、シミュレータ上でボタンを押し、画面に出た値を確認する仕組みです。今回のテストは500コインから始まる専用データを使います。</li>
+</ol></section>
+<h2>目的</h2><p>ステージ追加前に、ショップで餌を買って釣りを始める基本導線を画面テストで保証します。</p>
+<h2>変更前</h2><p>購入、選択、消費を個別に検証していました。ホームは更新通知の中で保存値を読み直しており、代入前の餌や在庫が画面に残ることがありました。</p>
+<h2>変更後</h2><p>ホームは通知に含まれる新しいデータで表示を作ります。画面テストでショップの購入・選択、釣りへの遷移、餌の消費、在庫切れの案内を確認します。</p>
+<h2>受入条件</h2>
+<ul>
+<li>無料のアオイソメを買うと500コインのまま在庫が1から2に増えます。100コインのオキアミを買うと400コインになり、在庫が0から1に増えます。（検証 1）</li>
+<li>在庫0のオキアミは選べず、購入後は選択してホームと釣り画面に反映できます。（検証 1）</li>
+<li>釣りを始めるとオキアミが1個減ります。戻ってもう一度始めようとすると、在庫切れの案内からショップに進めます。（検証 1）</li>
+</ul>
+<section><h2>シミュレータの実画面</h2><p>iPhone 17 Pro、iOS 26.2、日本語。今回の差分を適用したデバッグビルドを画面テスト中に撮影しました。</p><div class="review-shot-grid"><figure><img src="assets/tf-10-01/shop.png" alt="購入後のショップ。コイン400、オキアミの在庫1を確認します。"><figcaption>購入後のショップ。コイン400、オキアミの在庫1を確認します。</figcaption></figure><figure><img src="assets/tf-10-01/fishing.png" alt="釣り開始後。画面上部にオキアミが表示されます。"><figcaption>釣り開始後。画面上部にオキアミが表示されます。</figcaption></figure><figure><img src="assets/tf-10-01/empty.png" alt="使い切った後の案内。OKを押すとショップへ進みます。"><figcaption>使い切った後の案内。OKを押すとショップへ進みます。</figcaption></figure></div></section><h2>コードの読み方</h2>
+<article><h3>ホームに新しい餌と在庫を表示する</h3><figure class="review-flow"><figcaption>処理フロー（25〜30行）</figcaption><ol><li>餌を選ぶ、または釣り開始で消費する</li><li>更新前に、新しい保存データが通知される</li><li>ホームが新しいデータから餌と所持数を表示する</li></ol></figure><div class="review-pair"><div class="review-code"><small>Fising-Touch-Game/Presentation/Feature/Home/ViewModel/HomeScreenViewModel.swift L25–30</small><pre tabindex="0" aria-label="コメント付きコード"><code><span class="syntax-comment">      注釈: ショップや釣り画面からデータが変わると、新しい保存データからホームの表示を作ります。</span>
+<span class="line-number" aria-hidden="true">  25  </span>        store.$userData
+<span class="line-number" aria-hidden="true">  26  </span>            .sink { [weak self] userData in
+<span class="line-number" aria-hidden="true">  27  </span>                // 通知は代入前に届くため、通知に含まれる最新の値で表示を更新する。
+<span class="line-number" aria-hidden="true">  28  </span>                self?.state = Self.makeState(from: userData)
+<span class="line-number" aria-hidden="true">  29  </span>            }
+<span class="line-number" aria-hidden="true">  30  </span>            .store(in: &amp;cancellables)</code></pre><details><summary>実コードを表示</summary><pre tabindex="0"><code><span class="line-number" aria-hidden="true">  25  </span>        store.$userData
+<span class="line-number" aria-hidden="true">  26  </span>            .sink { [weak self] userData in
+<span class="line-number" aria-hidden="true">  27  </span>                // 通知は代入前に届くため、通知に含まれる最新の値で表示を更新する。
+<span class="line-number" aria-hidden="true">  28  </span>                self?.state = Self.makeState(from: userData)
+<span class="line-number" aria-hidden="true">  29  </span>            }
+<span class="line-number" aria-hidden="true">  30  </span>            .store(in: &amp;cancellables)</code></pre></details></div><section class="review-detail" aria-label="コードの説明"><p>ショップや釣り画面からデータが変わると、新しい保存データからホームの表示を作ります。</p><h4>1行ずつ読む</h4><ol><li><strong>L25</strong> Swiftのプロパティに付ける @Published は、値を変更するときに通知を送ります。ドル記号付きの名前で、その通知を取得します。</li><li><strong>L26</strong> Combineは値の変化を受け渡すAppleのライブラリです。sink は通知が来るたびに中の処理を実行し、userData に新しい値を渡します。weak は通知の側が画面用のオブジェクトを保持し続けるのを防ぎます。</li><li><strong>L27</strong> ストアへの代入が終わる前にも、新しい値は通知の引数に渡っています。このため保存値を読み直す必要がありません。</li><li><strong>L28</strong> makeState は保存データから表示内容を作るアプリ内の処理です。self が残っているときだけ、ホームの state を更新します。</li><li><strong>L29</strong> 通知が来たときに実行する処理を閉じます。</li><li><strong>L30</strong> store(in:) は通知を受け続けるための登録を集合に保存するCombineのメソッドです。アンパサンドは、その集合を引数の中から更新できることを示します。</li></ol>
+<h4>何を実現するコードか</h4><p>受入条件2と3です。餌の選択と消費の直後にホームへ表示を反映します。</p>
+<h4>操作してから何が起きるか</h4><p>例えばオキアミを選ぶと、通知には選択された餌のIDと在庫1が入ります。ホームはその値から「オキアミ x1」を組み立てます。釣りを始めて在庫0の通知を受けると「餌を選択」に切り替わります。</p>
+<h4>コードの書き方を読む</h4><p>Swiftのプロパティの通知を取得し、Combineの sink で受け取ります。疑問符を付けた self は、画面に対応するオブジェクトが存在しているときだけ後続の処理を行います。</p>
+<h4>名前と値の意味</h4><p>store はコイン・在庫・選択中の餌を扱う共通ストアです。userData は通知に含まれる UserGameData 型の値です。state はホームに表示する文字列や数をまとめた HomeState 型の値です。</p>
+<h4>なぜこの作りにしたか</h4><p>通知の処理中に store.userData を読むと、代入前の値を使うことがあります。通知が運んだ値を使うと、コイン、餌名、在庫を同じ時点のデータから表示できます。</p>
+<h4>確かめたこと</h4><p>画面テストで選択後にオキアミ x1 が見え、消費後に餌を選択という表示へ変わることを確認します。既存の餌IDが見つからない場合も従来どおり先頭の餌を使います。</p>
+</section></div></article>
+<article><h3>餌を使い切った後にショップへ戻る</h3><figure class="review-flow"><figcaption>処理フロー（81〜88行）</figcaption><ol><li>オキアミ1個を使って釣る</li><li>釣りを閉じて、もう一度開始ボタンを押す</li><li>確認画面でOKを押すと、在庫0のショップが開く</li></ol></figure><div class="review-pair"><div class="review-code"><small>Fising-Touch-GameUITests/Fising_Touch_GameUITests.swift L81–88</small><pre tabindex="0" aria-label="コメント付きコード"><code><span class="syntax-comment">      注釈: 在庫切れの案内を閉じるとショップが開き、在庫0で選択ボタンが出ないことを検証します。</span>
+<span class="line-number" aria-hidden="true">  81  </span>        let confirmation = app.alerts.buttons[&quot;OK&quot;]
+<span class="line-number" aria-hidden="true">  82  </span>        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+<span class="line-number" aria-hidden="true">  83  </span>        attachScreen(app, name: &quot;在庫切れの案内&quot;)
+<span class="line-number" aria-hidden="true">  84  </span>        confirmation.tap()
+<span class="line-number" aria-hidden="true">  85  </span>        XCTAssertTrue(coins.waitForExistence(timeout: 5))
+<span class="line-number" aria-hidden="true">  86  </span>        XCTAssertEqual(coins.label, &quot;400&quot;)
+<span class="line-number" aria-hidden="true">  87  </span>        XCTAssertTrue(paidBaitStock.label.hasSuffix(&quot;: 0&quot;))
+<span class="line-number" aria-hidden="true">  88  </span>        XCTAssertFalse(selectPaidBait.exists)</code></pre><details><summary>実コードを表示</summary><pre tabindex="0"><code><span class="line-number" aria-hidden="true">  81  </span>        let confirmation = app.alerts.buttons[&quot;OK&quot;]
+<span class="line-number" aria-hidden="true">  82  </span>        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+<span class="line-number" aria-hidden="true">  83  </span>        attachScreen(app, name: &quot;在庫切れの案内&quot;)
+<span class="line-number" aria-hidden="true">  84  </span>        confirmation.tap()
+<span class="line-number" aria-hidden="true">  85  </span>        XCTAssertTrue(coins.waitForExistence(timeout: 5))
+<span class="line-number" aria-hidden="true">  86  </span>        XCTAssertEqual(coins.label, &quot;400&quot;)
+<span class="line-number" aria-hidden="true">  87  </span>        XCTAssertTrue(paidBaitStock.label.hasSuffix(&quot;: 0&quot;))
+<span class="line-number" aria-hidden="true">  88  </span>        XCTAssertFalse(selectPaidBait.exists)</code></pre></details></div><section class="review-detail" aria-label="コードの説明"><p>在庫切れの案内を閉じるとショップが開き、在庫0で選択ボタンが出ないことを検証します。</p><h4>1行ずつ読む</h4><ol><li><strong>L81</strong> XCUITestの alerts はアプリの確認画面を探します。その中でラベルがOKのボタンを confirmation に入れます。</li><li><strong>L82</strong> waitForExistence は指定した秒数まで画面要素の出現を待ちます。XCTAssertTrue が、結果が真であることを検証します。</li><li><strong>L83</strong> 独自の attachScreen は、確認画面の実画像をテスト結果に添付します。</li><li><strong>L84</strong> tap() はXCUITestからOKを押す処理です。この操作でショップへの遷移を始めます。</li><li><strong>L85</strong> ショップのコイン表示が現れるまで待ち、画面の切り替えを確認します。</li><li><strong>L86</strong> 購入後の残高400がそのまま表示されることを検証します。在庫切れの案内でコインが変わらないことを確認できます。</li><li><strong>L87</strong> Swift標準ライブラリの hasSuffix は文字列の末尾を比較します。オキアミの在庫表示が : 0 で終わることを調べます。</li><li><strong>L88</strong> XCTAssertFalse は結果が偽であることを検証します。在庫ゼロの餌には選択ボタンが表示されないことを確認します。</li></ol>
+<h4>何を実現するコードか</h4><p>受入条件3です。餌を使い切ったときにショップに戻れることを画面から検証します。</p>
+<h4>操作してから何が起きるか</h4><p>開始ボタンを押して在庫切れの案内が出たら、OKをタップします。アプリがショップを開き、テストはコイン400、オキアミ0、選択ボタンなしを順に確認します。</p>
+<h4>コードの書き方を読む</h4><p>XCUITestの要素検索は、画面の部品を種類やラベルで絞り込みます。XCTAssertEqual は表示が期待値と一致することを、XCTAssertFalse は指定の要素が存在しないことを検証します。</p>
+<h4>名前と値の意味</h4><p>confirmation はOKボタンを表す画面要素です。coins はショップのコイン表示、paidBaitStock はオキアミの所持数、selectPaidBait はオキアミの選択ボタンを指します。</p>
+<h4>なぜこの作りにしたか</h4><p>コインや在庫の計算に加えて、案内を操作した後に正しい画面が開くことを一つのプレイとして確認するためです。</p>
+<h4>確かめたこと</h4><p>購入前の在庫0、購入後の在庫1、釣り開始後の在庫0を同じテストで確認します。端末への保存や再起動の検証は次の変更で行います。</p>
+</section></div></article>
+<h2>確認手順</h2>
+<ol>
+<li>広告SDKの起動に必要な設定には、Google公開のiOSテスト用IDを指定します。検証結果欄の xcodebuild コマンドは、テストIDを引数で渡しています。</li>
+<li>iPhone 17 Pro（iOS 26.2）で、Xcodeのテスト一覧から testBaitPurchaseAndFishingStart を実行します。</li>
+<li>ショップでアオイソメの在庫が1から2に増え、コインが500のままであることを確認します。</li>
+<li>オキアミを購入すると、コインが400、在庫が1になります。オキアミを選ぶと、ホームと釣り画面に名前が表示されます。</li>
+<li>釣り画面を閉じ、ホームから再び釣りを始めます。在庫切れの案内でOKを押すとショップに移り、在庫0が表示されます。</li>
+<li>独立レビューで、更新通知から画面状態を作る処理と、テスト用データが通常の保存先から分離されていることを確認しました。</li>
+</ol>
+<h2>検証結果</h2>
+<ul>
+<li>1. xcodebuild -project Fising-Touch-Game.xcodeproj -scheme Fising-Touch-Game -destination &#x27;platform=iOS Simulator,id=D93E2E51-7D13-4428-8F35-DA29F058CC71&#x27; -derivedDataPath /tmp/touch-tf-10-01-derived -parallel-testing-enabled NO -only-testing:Fising-Touch-GameUITests/Fising_Touch_GameUITests/testBaitPurchaseAndFishingStart -resultBundlePath /tmp/touch-tf-10-01-final.xcresult CODE_SIGNING_ALLOWED=NO &#x27;ADMOB_KEY=ca-app-pub-3940256099942544~1458002511&#x27; BANNER_KEY=ca-app-pub-3940256099942544/2435281174 INTER_KEY=ca-app-pub-3940256099942544/4411468910 test 成功</li>
+</ul>
+<h2>残る確認事項</h2>
+<ul>
+<li>釣果登録、図鑑・履歴の反映、再起動後の復元は TF-10-02 の対象です。</li>
+<li>画面の確認は iPhone 17 Pro の日本語環境で行いました。</li>
+<li>広告設定なしの初回実行は広告SDKの起動で停止しました。検証では公開のテストIDを指定しています。広告の配信自体は今回の検証対象外です。</li>
+<li>Gitから新規取得した環境では画像素材の一部がGit管理外のため、スクリーンショットに餌の絵や画像ボタンが表示されません。実際に押せることと画面に表示される数値は検証しました。素材の復元は TF-25-01 として追跡します。</li>
+</ul>
+</main></body></html>

@@ -67,6 +67,7 @@ struct ShopScreen: View {
                         .frame(width: 18, height: 18)
 
                     Text("\(store.userData.coin)")
+                        .accessibilityIdentifier("shop.coin")
                         .font(.headline.bold())
                         .foregroundStyle(GameTheme.textPrimary)
                 }
@@ -175,6 +176,7 @@ private struct ShopBaitCard: View {
             }
             HStack(alignment: .center, spacing: 10) {
                 Text("\(String(localized: "shop.stock")): \(quantity)")
+                    .accessibilityIdentifier("shop.stock.\(bait.id)")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(GameTheme.textSecondary)
                 
@@ -186,6 +188,7 @@ private struct ShopBaitCard: View {
                         isEnabled: !isSelected,
                         action: onSelect
                     )
+                    .accessibilityIdentifier("shop.select.\(bait.id)")
                 }
                 
                 imageButton(
@@ -193,6 +196,7 @@ private struct ShopBaitCard: View {
                     isEnabled: canAfford,
                     action: onPurchase
                 )
+                .accessibilityIdentifier("shop.purchase.\(bait.id)")
             }
         }
         .glassCard()
