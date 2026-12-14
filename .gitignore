@@ -81,6 +81,8 @@ playground.xcworkspace
 # extra
 .venv/
 img/
+# アプリがビルド時に取り込む画像アセットはGitで管理する。
+!/Fising-Touch-Game/Assets.xcassets/img/
 .DS_Store
 memo.md
 appStore/

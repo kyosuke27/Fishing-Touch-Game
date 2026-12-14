@@ -1,0 +1,103 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:auto;padding:1.2rem;max-width:90rem;background:#fafaf7;color:#23372e;
+font:1rem/1.75 system-ui;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.4}h2{margin-top:2rem;border-bottom:1px solid #cdd9ce}
+.reader-guide{border:1px solid #cdd9ce;border-radius:.6rem;background:#f0f6f0;padding:1rem 1.25rem}
+.reader-guide h2{margin-top:0}.reader-guide li+li{margin-top:.5rem}
+.review-pair{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.review-code{position:sticky;top:1rem;min-width:0}
+.review-code pre{background:#182b29;color:#f1f8f5;padding:1rem;border-radius:.6rem;
+margin:.45rem 0 0;max-height:calc(100vh - 5rem);overflow:auto;white-space:pre;overflow-wrap:normal}
+.review-detail{min-width:0}
+.review-detail h4{margin:1rem 0 .25rem}
+.review-detail p{margin:0;white-space:pre-wrap}
+@media(max-width:48rem){
+  body{padding:.85rem;font-size:1rem;line-height:1.8}
+  h1{font-size:1.45rem}
+  h2{font-size:1.25rem}
+  h3{font-size:1.12rem}
+  .reader-guide{padding:.85rem}
+  .review-pair{display:flex;flex-direction:column;gap:1rem;overflow:visible}
+  .review-code,.review-detail{position:static;width:100%;min-width:0;box-sizing:border-box}
+  .review-code pre{max-height:none;overflow-x:auto;overflow-y:visible;padding:.75rem;white-space:pre-wrap;overflow-wrap:anywhere}
+  .review-code code{font-size:.95rem;line-height:1.7}
+  .review-detail ol{padding-left:1.5rem}
+  .review-detail li{margin-bottom:.65rem}
+  img{max-width:100%;height:auto}
+}
+code{font: .92rem/1.7 monospace}
+.line-number{user-select:none;color:#a3c6bb}
+.syntax-keyword{color:#e3c4ff;font-weight:600}.syntax-string{color:#bde899}
+.syntax-comment{color:#a3c6bb;font-style:italic}.syntax-number{color:#ffc38a}
+article{margin-block:1.6rem}small{color:#486354}
+</style>
+<title>TF-25-01 釣りゲームの画像素材を復元</title><style>
+.review-shot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1rem}
+.review-shot-grid figure,.review-flow{margin:1rem 0;padding:.75rem;background:#eaf1eb;border-radius:.6rem}
+.review-shot-grid img{display:block;max-width:100%;height:auto}
+.review-flow ol{display:grid;gap:.55rem;padding:0 0 0 1.5rem;margin:.5rem 0}
+.review-flow li{background:#fff;padding:.3rem .65rem;border-radius:.35rem}
+.review-flow li+li{border-top:2px solid #2e6248}
+.review-code pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>TF-25-01 釣りゲームの画像素材を復元</h1><small>基準 f5dae0201c1f · fix/tf-25-01-game-assets</small>
+<section class="reader-guide" aria-labelledby="reader-guide-title">
+<h2 id="reader-guide-title">レビューはここから</h2><ol>
+<li>ホームの背景や釣り開始ボタン、ショップの餌が表示されるようにします。</li>
+<li>Gitに追加したファイルからiPhone向けにビルドし、できたアプリに画像43件が入っていれば合格です。</li>
+<li>画像が出ない場合は、まず画像がGitの対象になっているかを確認し、その後でアプリに同梱されたカタログを調べます。</li>
+<li>画像カタログは、Xcodeが複数の画像をビルド時にまとめる仕組みです。完成したカタログはアプリの Assets.car に保存されます。</li>
+</ol></section>
+<h2>目的</h2><p>新しく取得した作業ツリーをビルドしたときも、ホーム、ショップ、釣り画面に既存の画像を表示します。</p>
+<h2>変更前</h2><p>Gitは img という名前のフォルダを一律で除外していました。アプリ内の画像カタログも除外され、画像を含まないビルドが作成されていました。</p>
+<h2>変更後</h2><p>アプリの画像カタログだけを除外の例外にし、既存の画像43件とカタログ情報をGitで管理します。 ホームの画像メニューでは、ラベルの枠全体をタップできるようにします。</p>
+<h2>受入条件</h2>
+<ul>
+<li>Gitに追加したファイルだけでiPhone向けにビルドでき、ホームの背景・ボタン、ショップの餌、釣りのヒットバーを含む43画像がバンドルに入ります。（検証 1）</li>
+<li>プロジェクト直下の資料用 img や申請資料の除外設定は引き続き適用されます。（検証 1）</li>
+<li>復元した画像がある状態で、ホームからショップへ進み、餌を選んで釣りを始められます。（検証 2）</li>
+</ul>
+<section><h2>シミュレータの実画面</h2><p>iPhone 17 Pro、iOS 26.2、日本語。復元した画像とタップ範囲の変更を含むデバッグビルドを撮影しました。ショップと釣り画面の撮影には、PR #37の画面テストを使いました。</p><div class="review-shot-grid"><figure><img src="assets/tf-25-01/home.png" alt="ホーム。背景、ロゴ、釣り開始ボタンとメニューが表示されます。"><figcaption>ホーム。背景、ロゴ、釣り開始ボタンとメニューが表示されます。</figcaption></figure><figure><img src="assets/tf-25-01/shop.png" alt="ショップ。餌、在庫と操作ボタンが表示されます。"><figcaption>ショップ。餌、在庫と操作ボタンが表示されます。</figcaption></figure><figure><img src="assets/tf-25-01/fishing.png" alt="釣り画面。背景、ヒットバーとタップボタンが表示されます。"><figcaption>釣り画面。背景、ヒットバーとタップボタンが表示されます。</figcaption></figure></div></section><h2>コードの読み方</h2>
+<article><h3>画像カタログをGitの管理対象に戻す</h3><figure class="review-flow"><figcaption>処理フロー（83〜85行）</figcaption><ol><li>アプリの画像カタログにPNGを置く</li><li>Gitがアプリ用カタログだけを管理する</li><li>Xcodeがアプリに画像を同梱する</li></ol></figure><div class="review-pair"><div class="review-code"><small>.gitignore L83–85</small><pre tabindex="0" aria-label="コメント付きコード"><code><span class="line-number" aria-hidden="true">  83  </span>img/
+<span class="line-number" aria-hidden="true">  84  </span># アプリがビルド時に取り込む画像アセットはGitで管理する。
+<span class="syntax-comment">      注釈: アプリが取り込む画像をリポジトリに含める</span>
+<span class="line-number" aria-hidden="true">  85  </span>!/Fising-Touch-Game/Assets.xcassets/img/</code></pre><details><summary>実コードを表示</summary><pre tabindex="0"><code><span class="line-number" aria-hidden="true">  83  </span>img/
+<span class="line-number" aria-hidden="true">  84  </span># アプリがビルド時に取り込む画像アセットはGitで管理する。
+<span class="line-number" aria-hidden="true">  85  </span>!/Fising-Touch-Game/Assets.xcassets/img/</code></pre></details></div><section class="review-detail" aria-label="コードの説明"><p>資料用の画像フォルダを除外する設定を保ち、アプリが使う専用の画像カタログをGitに含めます。</p><h4>1行ずつ読む</h4><ol><li><strong>L83</strong> 同じ名前の img フォルダを作業ツリー内の各場所で除外します。</li><li><strong>L84</strong> この下でビルドに必要な画像だけを例外にする理由をコメントで説明しています。</li><li><strong>L85</strong> リポジトリルートから指定した画像カタログだけを除外の例外にします。</li></ol>
+<h4>何を実現するコードか</h4><p>受入条件1と2です。アプリ用のフォルダを取得でき、資料用の画像フォルダは引き続き除外されます。</p>
+<h4>操作してから何が起きるか</h4><p>最初のルールが img を除外し、後のルールがアプリのパスだけに例外を適用します。Gitに追加されたファイルをXcodeが読み、Assets.car にまとめます。</p>
+<h4>コードの書き方を読む</h4><p>スラッシュで終わるパターンはフォルダを対象にします。先頭の ! はそれより前の除外ルールを取り消します。直後の / はリポジトリルートを起点にします。</p>
+<h4>名前と値の意味</h4><p>img は画像フォルダ名です。Fising-Touch-Game/Assets.xcassets/img は、アプリの画像カタログ内にあるフォルダです。</p>
+<h4>なぜこの作りにしたか</h4><p>資料用フォルダを広く追加せず、実行時に必要な画像を含められるためです。</p>
+<h4>確かめたこと</h4><p>Gitの登録内容だけを取り出してiPhone向けにビルドし、同梱された画像を検査します。直下の img と申請資料が除外され続けることも検査します。</p>
+</section></div></article>
+<article><h3>画像メニューのタップ範囲をラベル全体にする</h3><figure class="review-flow"><figcaption>処理フロー（15〜16行）</figcaption><ol><li>ホームにショップの画像を表示</li><li>メニューの枠をタップ</li><li>ショップ画面が開く</li></ol></figure><div class="review-pair"><div class="review-code"><small>Fising-Touch-Game/Presentation/Feature/Home/Components/HomeMenuButton.swift L15–16</small><pre tabindex="0" aria-label="コメント付きコード"><code><span class="line-number" aria-hidden="true">  15  </span>        .frame(maxWidth: .infinity)
+<span class="syntax-comment">      注釈: 画像の透明な余白もタップできるようにする</span>
+<span class="line-number" aria-hidden="true">  16  </span>        .contentShape(Rectangle())</code></pre><details><summary>実コードを表示</summary><pre tabindex="0"><code><span class="line-number" aria-hidden="true">  15  </span>        .frame(maxWidth: .infinity)
+<span class="line-number" aria-hidden="true">  16  </span>        .contentShape(Rectangle())</code></pre></details></div><section class="review-detail" aria-label="コードの説明"><p>画像に透明な余白があっても、メニューの枠の中を押して画面を開けるようにします。</p><h4>1行ずつ読む</h4><ol><li><strong>L15</strong> メニューの一列に割り当てられた幅まで、画像を含むラベルを広げます。</li><li><strong>L16</strong> 広がったラベルの枠を四角いタップ範囲として扱います。</li></ol>
+<h4>何を実現するコードか</h4><p>受入条件3です。ホームの画像メニューを押してショップへ進みます。</p>
+<h4>操作してから何が起きるか</h4><p>画像を含むラベルがメニューの列幅を受け取り、その枠全体がタップ範囲になります。親の NavigationLink がタップを受けてショップへ遷移します。</p>
+<h4>コードの書き方を読む</h4><p>SwiftUIの frame は表示領域を決めます。contentShape に Rectangle を渡すと、タップを受ける領域が四角形になります。</p>
+<h4>名前と値の意味</h4><p>maxWidth は最大幅です。infinity を指定したフレームは、親が提示した横幅まで広がります。Rectangle は四角形を表すSwiftUIの型です。</p>
+<h4>なぜこの作りにしたか</h4><p>透明部分を持つ画像を復元した環境でも、メニューに割り当てた枠の中から操作できるようにするためです。</p>
+<h4>確かめたこと</h4><p>画像を入れた状態でショップへ進めなかった画面テストが、この修正を加えると全工程を通過しました。</p>
+</section></div></article>
+<h2>確認手順</h2>
+<ol>
+<li>変更を取得し、XcodeでiPhoneを実行先に指定します。広告SDKの初期化にはiOSのテスト用広告IDを使います。</li>
+<li>Debugでビルドし、python3 scripts/check_game_assets.py にアプリ内の Assets.car のパスを渡します。</li>
+<li>ホームの背景・ロゴ・釣り開始ボタン、ショップの餌画像、釣り画面のヒットバーが表示されるかを確認します。</li>
+<li>PR #37 の画面テストがある作業ツリーに、今回の画像カタログとホームのボタン修正を適用します。testBaitPurchaseAndFishingStart で買う・選ぶ・釣る・在庫切れからショップへ戻る操作を確認します。</li>
+</ol>
+<h2>検証結果</h2>
+<ul>
+<li>1. python3 /tmp/touch-tf-25-01-check.py 成功</li>
+<li>2. python3 /tmp/touch-tf-25-01-ui-result.py 成功</li>
+</ul>
+<h2>残る確認事項</h2>
+<ul>
+<li>画面テストはPR #37と組み合わせた検証用の作業ツリーで1件成功しました。今回の署名付きビルドは、今回の差分だけをGitの登録内容から取り出して行います。</li>
+</ul>
+</main></body></html>

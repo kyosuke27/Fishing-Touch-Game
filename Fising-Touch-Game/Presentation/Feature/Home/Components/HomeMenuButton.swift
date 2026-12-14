@@ -13,5 +13,6 @@ struct HomeMenuButton: View {
                 .frame(height: 52)
         }
         .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
     }
 }
