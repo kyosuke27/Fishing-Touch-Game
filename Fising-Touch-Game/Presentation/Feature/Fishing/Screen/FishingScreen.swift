@@ -133,6 +133,7 @@ struct FishingScreen: View {
                     .frame(width: 44, height: 44)
                     .background(.white.opacity(0.88), in: Circle())
             }
+            .accessibilityIdentifier("fishing.close")
             StatusCard(
                 title: String(localized: "home.coin"),
                 value: "\(store.userData.coin)",

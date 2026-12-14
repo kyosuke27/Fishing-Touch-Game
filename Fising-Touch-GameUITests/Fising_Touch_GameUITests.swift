@@ -31,6 +31,74 @@ final class Fising_Touch_GameUITests: XCTestCase {
         // Use XCTAssert and related functions to verify your tests produce the correct results.
     }
 
+    /// 購入から釣り開始、在庫ゼロ時のショップ誘導までを確認する。
+    @MainActor
+    func testBaitPurchaseAndFishingStart() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["--ui-test-initial-game", "-AppleLanguages", "(ja)"]
+        app.launch()
+
+        let openShop = app.descendants(matching: .any)["home.openShop"].firstMatch
+        XCTAssertTrue(openShop.waitForExistence(timeout: 10), app.debugDescription)
+        openShop.tap()
+        let coins = app.staticTexts["shop.coin"]
+        XCTAssertTrue(coins.waitForExistence(timeout: 5))
+        XCTAssertEqual(coins.label, "500")
+
+        let freeBaitStock = app.staticTexts["shop.stock.normal_bait"]
+        XCTAssertTrue(freeBaitStock.label.hasSuffix(": 1"))
+        app.buttons["shop.purchase.normal_bait"].tap()
+        XCTAssertEqual(coins.label, "500")
+        XCTAssertTrue(freeBaitStock.label.hasSuffix(": 2"))
+
+        let paidBaitStock = app.staticTexts["shop.stock.okiami_bait"]
+        let selectPaidBait = app.buttons["shop.select.okiami_bait"]
+        XCTAssertTrue(paidBaitStock.label.hasSuffix(": 0"))
+        XCTAssertFalse(selectPaidBait.exists)
+        app.buttons["shop.purchase.okiami_bait"].tap()
+        XCTAssertEqual(coins.label, "400")
+        XCTAssertTrue(paidBaitStock.label.hasSuffix(": 1"))
+        selectPaidBait.tap()
+        XCTAssertFalse(selectPaidBait.isEnabled)
+        attachScreen(app, name: "購入と選択")
+
+        let back = app.navigationBars["ショップ"].buttons.firstMatch
+        back.tap()
+        let startFishing = app.buttons["home.startFishing"]
+        XCTAssertTrue(startFishing.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["オキアミ x1"].exists)
+
+        startFishing.tap()
+        let closeFishing = app.buttons["fishing.close"]
+        XCTAssertTrue(closeFishing.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["オキアミ"].exists)
+        attachScreen(app, name: "オキアミで釣り開始")
+        closeFishing.tap()
+
+        XCTAssertTrue(startFishing.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["餌を選択"].exists)
+        startFishing.tap()
+        let confirmation = app.alerts.buttons["OK"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+        attachScreen(app, name: "在庫切れの案内")
+        confirmation.tap()
+        XCTAssertTrue(coins.waitForExistence(timeout: 5))
+        XCTAssertEqual(coins.label, "400")
+        XCTAssertTrue(paidBaitStock.label.hasSuffix(": 0"))
+        XCTAssertFalse(selectPaidBait.exists)
+    }
+
+    /// - Parameters:
+    ///   - app: 撮影するアプリ。
+    ///   - name: テスト結果に付ける画像名。
+    @MainActor
+    private func attachScreen(_ app: XCUIApplication, name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     @MainActor
     func testLaunchPerformance() throws {
         // This measures how long it takes to launch your application.
