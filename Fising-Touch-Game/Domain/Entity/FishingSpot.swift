@@ -1,9 +1,12 @@
 /// 釣り場ごとに出現できる魚を定義する。
-enum FishingSpot {
+enum FishingSpot: String, CaseIterable, Identifiable {
     /// 従来の釣り場。
     case original
     /// 渓流。現在の魚から淡水魚を候補に使う。
     case stream
+
+    /// 表示や遷移で同じ釣り場を識別するためのID。
+    var id: String { rawValue }
 
     /// 釣り場と餌の両方で釣れる魚を抽選する。
     /// - Parameters:
@@ -35,7 +38,7 @@ enum FishingSpot {
     }
 
     /// マスタ順に並べた釣り場の候補。
-    private var availableFish: [FishMaster] {
+    var availableFish: [FishMaster] {
         switch self {
         case .original:
             return GameMaster.fishes

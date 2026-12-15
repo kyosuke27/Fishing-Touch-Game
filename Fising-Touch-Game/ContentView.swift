@@ -4,19 +4,25 @@ import SwiftUI
 /// アプリ全体の画面遷移と共通状態を束ねるルートビュー。
 struct ContentView: View {
     /// 永続化済みのゲーム状態を共有するストア。
-    @StateObject private var store = GameSessionStore()
-    /// 釣り画面の表示状態。
-    @State private var isFishingPresented = false
+    @StateObject private var store: GameSessionStore
+    /// 開く釣り画面に渡す釣り場。
+    @State private var selectedFishingSpot: FishingSpot?
     /// ショップ画面の表示状態。
     @State private var isShopPresented = false
     /// エラー表示状態。
     @State private var isErrorPresented = false
 
+    /// 画面全体で使うデータの保存先を設定する。
+    /// - Parameter repository: テストで差し替える保存先。省略時は端末の保存先。
+    init(repository: UserGameDataRepository? = nil) {
+        _store = StateObject(wrappedValue: GameSessionStore(repository: repository))
+    }
+
     var body: some View {
         NavigationStack {
             HomeScreen(
                 store: store,
-                isFishingPresented: $isFishingPresented,
+                selectedFishingSpot: $selectedFishingSpot,
                 isShopPresented: $isShopPresented
             )
             .navigationDestination(isPresented: $isShopPresented) {
@@ -24,9 +30,9 @@ struct ContentView: View {
             }
         }
         .tint(GameTheme.mainBlue)
-        .fullScreenCover(isPresented: $isFishingPresented) {
-            FishingScreen(store: store) {
-                isFishingPresented = false
+        .fullScreenCover(item: $selectedFishingSpot) { spot in
+            FishingScreen(store: store, spot: spot) {
+                selectedFishingSpot = nil
 
                 // 釣り画面を閉じた後にショップへ遷移する。
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {

@@ -36,6 +36,14 @@ final class FishingSpotTests: XCTestCase {
         }
     }
 
+    /// 選択した釣り場を使い、餌が重く設定した範囲外の魚を除く。
+    func testDrawTargetUsesSelectedSpot() throws {
+        let bait = BaitMaster(id: "test", name: "", description: "", price: 0, rarity: 1,
+                              rarityWeights: ["funa": 5, "tai": 1_000], imageName: "")
+        let target = DrawFishingTargetUseCaseImpl(spot: .stream).execute(bait: bait)
+        XCTAssertEqual(target.id, "funa")
+    }
+
     /// 重みゼロの魚と釣り場の範囲外の魚は抽選対象にならない。
     func testStreamDoesNotRollWithoutEligibleFish() {
         let bait = BaitMaster(id: "test", name: "", description: "", price: 0, rarity: 1,
