@@ -1,0 +1,116 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:auto;padding:1.2rem;max-width:90rem;background:#fafaf7;color:#23372e;
+font:1rem/1.75 system-ui;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.4}h2{margin-top:2rem;border-bottom:1px solid #cdd9ce}
+.reader-guide{border:1px solid #cdd9ce;border-radius:.6rem;background:#f0f6f0;padding:1rem 1.25rem}
+.reader-guide h2{margin-top:0}.reader-guide li+li{margin-top:.5rem}
+.review-pair{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.review-code{position:sticky;top:1rem;min-width:0}
+.review-code pre{background:#182b29;color:#f1f8f5;padding:1rem;border-radius:.6rem;
+margin:.45rem 0 0;max-height:calc(100vh - 5rem);overflow:auto;white-space:pre;overflow-wrap:normal}
+.review-detail{min-width:0}
+.review-detail h4{margin:1rem 0 .25rem}
+.review-detail p{margin:0;white-space:pre-wrap}
+@media(max-width:48rem){
+  body{padding:.85rem;font-size:1rem;line-height:1.8}
+  h1{font-size:1.45rem}
+  h2{font-size:1.25rem}
+  h3{font-size:1.12rem}
+  .reader-guide{padding:.85rem}
+  .review-pair{display:flex;flex-direction:column;gap:1rem;overflow:visible}
+  .review-code,.review-detail{position:static;width:100%;min-width:0;box-sizing:border-box}
+  .review-code pre{max-height:none;overflow-x:auto;overflow-y:visible;padding:.75rem;white-space:pre-wrap;overflow-wrap:anywhere}
+  .review-code code{font-size:.95rem;line-height:1.7}
+  .review-detail ol{padding-left:1.5rem}
+  .review-detail li{margin-bottom:.65rem}
+  img{max-width:100%;height:auto}
+}
+code{font: .92rem/1.7 monospace}
+.line-number{user-select:none;color:#a3c6bb}
+.syntax-keyword{color:#e3c4ff;font-weight:600}.syntax-string{color:#bde899}
+.syntax-comment{color:#a3c6bb;font-style:italic}.syntax-number{color:#ffc38a}
+article{margin-block:1.6rem}small{color:#486354}
+</style>
+<title>TF-10-02 釣果・図鑑・報酬を保存して復元するテスト</title><style>
+.review-shot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1rem}
+.review-shot-grid figure,.review-flow{margin:1rem 0;padding:.75rem;background:#eaf1eb;border-radius:.6rem}
+.review-shot-grid img{display:block;max-width:100%;height:auto}
+.review-flow ol{display:grid;gap:.55rem;padding:0 0 0 1.5rem;margin:.5rem 0}
+.review-flow li{background:#fff;padding:.3rem .65rem;border-radius:.35rem}
+.review-flow li+li{border-top:2px solid #2e6248}
+.review-code pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>TF-10-02 釣果・図鑑・報酬を保存して復元するテスト</h1><small>基準 e04d0f44e28a · test/tf-10-02-catch-persistence</small>
+<section class="reader-guide" aria-labelledby="reader-guide-title">
+<h2 id="reader-guide-title">レビューはここから</h2><ol>
+<li>釣りを始めて餌を1個使い、バーに合わせて押したときと外したときの記録を調べます。</li>
+<li>成功では魚と報酬が一度だけ増え、失敗では餌だけが減ります。保存ファイルを読み直して同じ結果なら合格です。</li>
+<li>Xcodeのテスト一覧からFishingCatchPersistenceTestsを実行できます。アプリの画面遷移やOSによる終了・起動は今回は実行していません。</li>
+<li>ストアはプレイ中のデータを保持する部品です。保存先を一時フォルダに設定し、新しいストアと保存処理を作って同じJSONを読み込ませます。</li>
+</ol></section>
+<h2>目的</h2><p>釣りの成否と端末内の保存内容を、画面の判定処理からまとめて検証します。</p>
+<h2>変更前</h2><p>餌の操作や釣果登録の単体テストがありました。釣り判定からJSON保存と再読み込みまでをつなぐテストがありませんでした。</p>
+<h2>変更後</h2><p>実際の釣り判定に入力を渡し、成功・失敗後に別のストアが同じJSONを読み直した結果を検証します。</p>
+<h2>受入条件</h2>
+<ul>
+<li>成功すると報酬と履歴が一度だけ増え、図鑑に魚種・重さ・釣った回数が反映されます。（検証 1）</li>
+<li>失敗すると餌だけが減り、報酬・履歴・図鑑は増えません。（検証 1）</li>
+<li>保存先を読み直すと、成功時と失敗時それぞれの結果と餌の在庫を復元します。（検証 1）</li>
+</ul>
+<h2>コードの読み方</h2>
+<article><h3>釣り場のタイミングに依存せずヒットさせる</h3><figure class="review-flow"><figcaption>処理フロー（18〜24行）</figcaption><ol><li>バーを左右の端まで動かして左端の状態を作る</li><li>判定範囲の中心へ移動する時間を計算する</li><li>中心でタップし、必要なヒット回数分を実行する</li></ol></figure><div class="review-pair"><div class="review-code"><small>Fising-Touch-GameTests/FishingCatchPersistenceTests.swift L18–24</small><pre tabindex="0" aria-label="コメント付きコード"><code><span class="syntax-comment">      注釈: 釣り場のタイミングに依存せずヒットさせる</span>
+<span class="line-number" aria-hidden="true">  18  </span>        for _ in 0..&lt;fish.requiredHits {
+<span class="line-number" aria-hidden="true">  19  </span>            // 左端から判定範囲の中心へ動かす。実時間や抽選された位置に依存しない。
+<span class="line-number" aria-hidden="true">  20  </span>            fishing.update(deltaTime: 100)
+<span class="line-number" aria-hidden="true">  21  </span>            fishing.update(deltaTime: 100)
+<span class="line-number" aria-hidden="true">  22  </span>            fishing.update(deltaTime: fishing.state.hitZoneCenter / (fish.barSpeed * 0.35))
+<span class="line-number" aria-hidden="true">  23  </span>            fishing.tap()
+<span class="line-number" aria-hidden="true">  24  </span>        }</code></pre><details><summary>実コードを表示</summary><pre tabindex="0"><code><span class="line-number" aria-hidden="true">  18  </span>        for _ in 0..&lt;fish.requiredHits {
+<span class="line-number" aria-hidden="true">  19  </span>            // 左端から判定範囲の中心へ動かす。実時間や抽選された位置に依存しない。
+<span class="line-number" aria-hidden="true">  20  </span>            fishing.update(deltaTime: 100)
+<span class="line-number" aria-hidden="true">  21  </span>            fishing.update(deltaTime: 100)
+<span class="line-number" aria-hidden="true">  22  </span>            fishing.update(deltaTime: fishing.state.hitZoneCenter / (fish.barSpeed * 0.35))
+<span class="line-number" aria-hidden="true">  23  </span>            fishing.tap()
+<span class="line-number" aria-hidden="true">  24  </span>        }</code></pre></details></div><section class="review-detail" aria-label="コードの説明"><p>テストはフレームを待たずに、画面が通常使う更新処理とタップ処理を呼びます。</p><h4>1行ずつ読む</h4><ol><li><strong>L18</strong> 魚ごとの必要回数に合わせて、バー移動とタップを繰り返します。</li><li><strong>L19</strong> 抽選された位置を毎回読み取り、時計を待たずに成功させる意図を書いています。</li><li><strong>L20</strong> 十分に長い時間を進め、バーを右端で止めて次の移動を左向きにします。</li><li><strong>L21</strong> もう一度時間を進め、バーを左端に置いて次の移動を右向きにします。</li><li><strong>L22</strong> 左端から中心までの距離を速度で割り、その時間だけバーを進めます。</li><li><strong>L23</strong> 実際の釣り画面と同じタップ判定を呼び出します。</li><li><strong>L24</strong> ヒットを繰り返す処理を閉じます。</li></ol>
+<h4>何を実現するコードか</h4><p>受入条件1を検証するため、通常の釣り処理で成功させます。</p>
+<h4>操作してから何が起きるか</h4><p>更新を2回呼んで左端に戻します。中心までの距離を速度で割って求めた時間を渡し、中心へ移動したところで押します。</p>
+<h4>コードの書き方を読む</h4><p>Swiftの 0..&lt; は上限を含まない範囲です。for はこの範囲の数だけ処理を繰り返します。</p>
+<h4>名前と値の意味</h4><p>fish.requiredHits は釣れるまでに必要な回数です。hitZoneCenter は0から1の座標です。barSpeed と 0.35 の積はバーが1秒で動く距離です。</p>
+<h4>なぜこの作りにしたか</h4><p>魚や判定範囲が抽選されても、実時間を待たずに選ばれた判定範囲に合わせられます。ゲーム側の抽選や判定の追加設定は不要です。</p>
+<h4>確かめたこと</h4><p>釣果が得られた後に余分なタップを行い、履歴と報酬の重複がないことまで確認します。</p>
+</section></div></article>
+<article><h3>新しいストアから保存結果を読み直す</h3><figure class="review-flow"><figcaption>処理フロー（41〜45行）</figcaption><ol><li>釣果、報酬、餌の在庫をJSONに書く</li><li>新しい保存処理とストアで同じJSONを開く</li><li>残高、在庫、釣果IDを照合する</li></ol></figure><div class="review-pair"><div class="review-code"><small>Fising-Touch-GameTests/FishingCatchPersistenceTests.swift L41–45</small><pre tabindex="0" aria-label="コメント付きコード"><code><span class="syntax-comment">      注釈: 新しいストアから保存結果を読み直す</span>
+<span class="line-number" aria-hidden="true">  41  </span>        let reopenedStore = GameSessionStore(repository: UserGameDataRepositoryImpl(directoryURL: directory))
+<span class="line-number" aria-hidden="true">  42  </span>        XCTAssertNil(reopenedStore.lastErrorMessage)
+<span class="line-number" aria-hidden="true">  43  </span>        XCTAssertEqual(reopenedStore.userData.coin, store.userData.coin)
+<span class="line-number" aria-hidden="true">  44  </span>        XCTAssertEqual(reopenedStore.baitCount(baitId: store.selectedBait.id), 0)
+<span class="line-number" aria-hidden="true">  45  </span>        XCTAssertEqual(reopenedStore.userData.catchHistory.map(\.id), [caughtFish.id])</code></pre><details><summary>実コードを表示</summary><pre tabindex="0"><code><span class="line-number" aria-hidden="true">  41  </span>        let reopenedStore = GameSessionStore(repository: UserGameDataRepositoryImpl(directoryURL: directory))
+<span class="line-number" aria-hidden="true">  42  </span>        XCTAssertNil(reopenedStore.lastErrorMessage)
+<span class="line-number" aria-hidden="true">  43  </span>        XCTAssertEqual(reopenedStore.userData.coin, store.userData.coin)
+<span class="line-number" aria-hidden="true">  44  </span>        XCTAssertEqual(reopenedStore.baitCount(baitId: store.selectedBait.id), 0)
+<span class="line-number" aria-hidden="true">  45  </span>        XCTAssertEqual(reopenedStore.userData.catchHistory.map(\.id), [caughtFish.id])</code></pre></details></div><section class="review-detail" aria-label="コードの説明"><p>新しい保存処理が同じ場所のJSONを開くことで、プレイ中のメモリに依存せずに釣果を復元できるか確認します。</p><h4>1行ずつ読む</h4><ol><li><strong>L41</strong> 同じ一時フォルダで別の保存処理を作り、そのJSONから新しいストアを初期化します。</li><li><strong>L42</strong> 読み込み時のエラーが記録されていないことを確認します。</li><li><strong>L43</strong> 読み直した残高と、釣った直後の残高が同じことを確認します。</li><li><strong>L44</strong> 使った餌の在庫が0個の状態で保存されていることを確認します。</li><li><strong>L45</strong> 保存された履歴をIDだけの一覧に変換し、今回の釣果1件と一致するかを検証します。</li></ol>
+<h4>何を実現するコードか</h4><p>受入条件3の成功ケースを検証します。</p>
+<h4>操作してから何が起きるか</h4><p>JSONの読み込みに失敗していないことを確かめた後、報酬を含む残高、餌0個、一度だけ登録された釣果のIDを確認します。</p>
+<h4>コードの書き方を読む</h4><p>Swiftの let は再代入しない値を宣言します。XCTAssertEqual と XCTAssertNil はXCTestの検証機能です。</p>
+<h4>名前と値の意味</h4><p>directory はテスト専用の一時フォルダです。reopenedStore は保存済みデータを読み込んだ新しい GameSessionStore です。</p>
+<h4>なぜこの作りにしたか</h4><p>同じストアを読み直すだけでは元のメモリ上の値を確認してしまうため、別の保存処理とストアを生成します。</p>
+<h4>確かめたこと</h4><p>釣果の魚種・重量・報酬、図鑑の最大重量と釣った回数も後続行で確認します。失敗時の保存は別テストで確認します。</p>
+</section></div></article>
+<h2>確認手順</h2>
+<ol>
+<li>XcodeでiOSシミュレータを選び、GoogleのiOS用テストアプリIDを設定します。実行したコマンドは検証結果に記載しています。</li>
+<li>成功テストではバーを判定範囲の中心へ移動して押し、終了後に再度押しても釣果が重複しないことを確かめます。</li>
+<li>失敗テストでは判定範囲の反対側の端で押し、餌だけ消費されることを確認します。</li>
+<li>両ケースで別の保存処理とストアを生成し、同じJSONを読み直します。</li>
+</ol>
+<h2>検証結果</h2>
+<ul>
+<li>1. xcodebuild -project Fising-Touch-Game.xcodeproj -scheme Fising-Touch-Game -destination &#x27;platform=iOS Simulator,id=D93E2E51-7D13-4428-8F35-DA29F058CC71&#x27; -derivedDataPath /tmp/touch-tf-10-01-derived -parallel-testing-enabled NO -only-testing:Fising-Touch-GameTests -resultBundlePath /tmp/touch-tf-10-02-verify.xcresult CODE_SIGNING_ALLOWED=NO &#x27;ADMOB_KEY=ca-app-pub-3940256099942544~1458002511&#x27; test 成功</li>
+</ul>
+<h2>残る確認事項</h2>
+<ul>
+<li>保存・読み込みをアプリのコードで確認しました。図鑑・履歴の画面遷移やOSによる終了・再起動は今回のテスト範囲に含みません。</li>
+</ul>
+</main></body></html>
