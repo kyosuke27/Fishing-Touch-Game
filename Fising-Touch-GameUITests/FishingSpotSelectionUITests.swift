@@ -16,15 +16,13 @@ final class FishingSpotSelectionUITests: XCTestCase {
 
         let stream = app.buttons["fishing.spot.stream"]
         XCTAssertTrue(stream.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["fishing.spot.original"].exists)
+        XCTAssertTrue(app.buttons["fishing.spot.original"].isHittable)
+        XCTAssertTrue(stream.isHittable)
+        XCTAssertTrue(stream.label.contains("ここで釣る"))
         capture(app, name: "釣り場の選択")
         let close = app.buttons["閉じる"].firstMatch
-        if close.exists {
-            close.tap()
-        } else {
-            // ポップオーバーではキャンセルボタンの代わりに領域外を押して閉じる。
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.25)).tap()
-        }
+        XCTAssertTrue(close.isHittable)
+        close.tap()
         XCTAssertFalse(stream.exists)
 
         home.tap()
@@ -83,6 +81,7 @@ final class FishingSpotSelectionUITests: XCTestCase {
         XCTAssertTrue(stream.waitForExistence(timeout: 5))
         XCTAssertFalse(stream.isEnabled)
         XCTAssertTrue(stream.label.contains("0/3"))
+        XCTAssertTrue(stream.label.contains("魚を3種類、図鑑に登録すると解放"))
         XCTAssertTrue(app.buttons["fishing.spot.original"].isEnabled)
         capture(app, name: "渓流の解放条件")
     }

@@ -71,8 +71,8 @@ struct HomeScreen: View {
                 pendingFishingSpot = spot
                 isSpotPickerPresented = false
             }
-            .presentationDetents([.medium, .large])
-            .presentationBackground(Color(uiColor: .systemGroupedBackground))
+            .presentationDetents([.fraction(0.78), .large])
+            .presentationDragIndicator(.visible)
         }
         .alert(
             String(localized: "home.baitSelection.title"),
