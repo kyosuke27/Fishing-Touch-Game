@@ -9,14 +9,19 @@ final class FishingScreenViewModel: ObservableObject {
 
     /// 共通ストア。
     private let store: GameSessionStore
+    /// 釣りの対象になる魚を決める処理。
+    private let drawFishingTargetUseCase: DrawFishingTargetUseCase
     /// バー移動方向。
     private var direction = 1.0
 
     /// ViewModelを生成する。
-    /// - Parameter store: 共通ストア。
-    init(store: GameSessionStore) {
+    /// - Parameters:
+    ///   - store: 共通ストア。
+    ///   - drawFishingTargetUseCase: 釣りの対象になる魚を決める処理。
+    init(store: GameSessionStore, drawFishingTargetUseCase: DrawFishingTargetUseCase = DrawFishingTargetUseCaseImpl()) {
         self.store = store
-        let fish = Self.drawFish(using: store.selectedBait)
+        self.drawFishingTargetUseCase = drawFishingTargetUseCase
+        let fish = drawFishingTargetUseCase.execute(bait: store.selectedBait)
         self.state = FishingState(
             targetFish: fish,
             currentWeight: Self.drawWeight(for: fish),
@@ -94,7 +99,7 @@ final class FishingScreenViewModel: ObservableObject {
 
     /// 新しい釣りラウンドを開始する。
     func restart() {
-        let fish = Self.drawFish(using: store.selectedBait)
+        let fish = drawFishingTargetUseCase.execute(bait: store.selectedBait)
         state = FishingState(
             targetFish: fish,
             currentWeight: Self.drawWeight(for: fish),
@@ -105,24 +110,6 @@ final class FishingScreenViewModel: ObservableObject {
             isRunning: true
         )
         direction = 1
-    }
-
-    /// 餌に応じて魚を抽選する。
-    /// - Parameter bait: 使用中の餌。
-    /// - Returns: 抽選結果の魚。
-    private static func drawFish(using bait: BaitMaster) -> FishMaster {
-        let totalWeight = max(bait.rarityWeights.values.reduce(0, +), 1)
-        let roll = Int.random(in: 0..<totalWeight)
-        var cumulative = 0
-
-        for fish in GameMaster.fishes {
-            cumulative += bait.rarityWeights[fish.id] ?? 0
-            if roll < cumulative {
-                return fish
-            }
-        }
-
-        return GameMaster.fishes[0]
     }
 
     /// 魚の重量を抽選する。
