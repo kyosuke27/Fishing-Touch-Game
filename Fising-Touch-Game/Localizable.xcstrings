@@ -296,6 +296,24 @@
         }
       }
     },
+    "図鑑 %lld/%lld 種" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Fish discovered: %1$lld/%2$lld" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "図鑑 %1$lld/%2$lld 種" } }
+      }
+    },
+    "fishing.spot.fishHere" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Fish here" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ここで釣る" } }
+      }
+    },
+    "fishing.spot.unlock.requirement %lld" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Record %lld fish species to unlock" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "魚を%lld種類、図鑑に登録すると解放" } }
+      }
+    },
     "fishing.spot.choose" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose a fishing spot" } },

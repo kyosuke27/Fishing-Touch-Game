@@ -20,7 +20,9 @@ struct Fising_Touch_GameApp: App {
     /// 画面テストでは、通常のセーブデータと別の保存先を使う。
     private var uiTestRepository: UserGameDataRepository? {
         #if DEBUG
-        return isInitialGameUITest ? InitialGameUITestRepository() : nil
+        guard isInitialGameUITest else { return nil }
+        let unlockStream = ProcessInfo.processInfo.arguments.contains("--ui-test-stream-unlocked")
+        return InitialGameUITestRepository(unlockStream: unlockStream)
         #else
         return nil
         #endif
@@ -59,7 +61,18 @@ struct Fising_Touch_GameApp: App {
 /// 画面テストのデータをプロセス内に保持する保存先。
 private final class InitialGameUITestRepository: UserGameDataRepository {
     /// 起動ごとに作る初期データ。
-    private var data = GameMaster.initialData
+    private var data: UserGameData
+
+    /// - Parameter unlockStream: 図鑑を渓流の解放条件まで進めた状態で開始するか。
+    init(unlockStream: Bool) {
+        data = GameMaster.initialData
+        if unlockStream {
+            for index in data.encyclopedia.indices.prefix(FishingSpot.stream.requiredDiscoveredFishCount) {
+                data.encyclopedia[index].isUnlocked = true
+                data.encyclopedia[index].caughtCount = 1
+            }
+        }
+    }
 
     /// - Returns: この起動内のデータ。
     func load() throws -> UserGameData {

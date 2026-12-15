@@ -8,6 +8,16 @@ enum FishingSpot: String, CaseIterable, Identifiable {
     /// 表示や遷移で同じ釣り場を識別するためのID。
     var id: String { rawValue }
 
+    /// 解放に必要な図鑑の登録済み魚種数。
+    var requiredDiscoveredFishCount: Int {
+        switch self {
+        case .original:
+            return 0
+        case .stream:
+            return 3
+        }
+    }
+
     /// 釣り場と餌の両方で釣れる魚を抽選する。
     /// - Parameters:
     ///   - bait: 魚ごとの出現の重みを持つ餌。
