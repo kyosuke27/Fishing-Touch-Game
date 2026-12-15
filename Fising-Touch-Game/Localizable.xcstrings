@@ -296,6 +296,24 @@
         }
       }
     },
+    "fishing.spot.choose" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose a fishing spot" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "釣り場を選ぶ" } }
+      }
+    },
+    "fishing.spot.original" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Familiar Fishing Spot" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "いつもの釣り場" } }
+      }
+    },
+    "fishing.spot.stream" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mountain Stream" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "渓流" } }
+      }
+    },
     "fishing.counter.combo" : {
       "extractionState" : "manual",
       "localizations" : {
