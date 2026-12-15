@@ -2,12 +2,12 @@ import SwiftUI
 
 extension FishingSpot {
     /// 釣り場の選択肢と釣り画面に表示する名前。
-    var displayName: String {
+    var displayName: LocalizedStringKey {
         switch self {
         case .original:
-            return String(localized: "fishing.spot.original")
+            return "fishing.spot.original"
         case .stream:
-            return String(localized: "fishing.spot.stream")
+            return "fishing.spot.stream"
         }
     }
 
