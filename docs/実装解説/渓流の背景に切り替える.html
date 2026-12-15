@@ -1,0 +1,99 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:auto;padding:1.2rem;max-width:90rem;background:#fafaf7;color:#23372e;
+font:1rem/1.75 system-ui;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.4}h2{margin-top:2rem;border-bottom:1px solid #cdd9ce}
+.reader-guide{border:1px solid #cdd9ce;border-radius:.6rem;background:#f0f6f0;padding:1rem 1.25rem}
+.reader-guide h2{margin-top:0}.reader-guide li+li{margin-top:.5rem}
+.review-pair{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.review-code{position:sticky;top:1rem;min-width:0}
+.review-code pre{background:#182b29;color:#f1f8f5;padding:1rem;border-radius:.6rem;
+margin:.45rem 0 0;max-height:calc(100vh - 5rem);overflow:auto;white-space:pre;overflow-wrap:normal}
+.review-detail{min-width:0}
+.review-detail h4{margin:1rem 0 .25rem}
+.review-detail p{margin:0;white-space:pre-wrap}
+@media(max-width:48rem){
+  body{padding:.85rem;font-size:1rem;line-height:1.8}
+  h1{font-size:1.45rem}
+  h2{font-size:1.25rem}
+  h3{font-size:1.12rem}
+  .reader-guide{padding:.85rem}
+  .review-pair{display:flex;flex-direction:column;gap:1rem;overflow:visible}
+  .review-code,.review-detail{position:static;width:100%;min-width:0;box-sizing:border-box}
+  .review-code pre{max-height:none;overflow-x:auto;overflow-y:visible;padding:.75rem;white-space:pre-wrap;overflow-wrap:anywhere}
+  .review-code code{font-size:.95rem;line-height:1.7}
+  .review-detail ol{padding-left:1.5rem}
+  .review-detail li{margin-bottom:.65rem}
+  img{max-width:100%;height:auto}
+}
+code{font: .92rem/1.7 monospace}
+.line-number{user-select:none;color:#a3c6bb}
+.syntax-keyword{color:#e3c4ff;font-weight:600}.syntax-string{color:#bde899}
+.syntax-comment{color:#a3c6bb;font-style:italic}.syntax-number{color:#ffc38a}
+article{margin-block:1.6rem}small{color:#486354}
+</style>
+<title>TF-14-07 渓流を選ぶと専用背景に切り替わる</title><style>
+.review-shot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1rem}
+.review-shot-grid figure,.review-flow{margin:1rem 0;padding:.75rem;background:#eaf1eb;border-radius:.6rem}
+.review-shot-grid img{display:block;max-width:100%;height:auto}
+.review-flow ol{display:grid;gap:.55rem;padding:0 0 0 1.5rem;margin:.5rem 0}
+.review-flow li{background:#fff;padding:.3rem .65rem;border-radius:.35rem}
+.review-flow li+li{border-top:2px solid #2e6248}
+.review-code pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>TF-14-07 渓流を選ぶと専用背景に切り替わる</h1><small>基準 99460b1105ac · feature/tf-14-07-stream-background</small>
+<section class="reader-guide" aria-labelledby="reader-guide-title">
+<h2 id="reader-guide-title">レビューはここから</h2><ol>
+<li>釣り場の名前と背景をそろえ、渓流に移ったことが一目で分かるようにします。</li>
+<li>渓流を選んだときに、海辺の代わりに木々や岩に囲まれた川が見えれば合格です。</li>
+<li>画像名は表示側で決めています。魚の抽選はこれまでと同じ処理を使います。</li>
+</ol></section>
+<h2>目的</h2><p>釣り場を変えたことが、釣りを始めた瞬間に景色から分かるようにします。</p>
+<h2>変更前</h2><p>いつもの釣り場と渓流を選んでも、釣り画面には同じ海辺の背景が出ていました。</p>
+<h2>変更後</h2><p>いつもの釣り場は海辺、渓流は岩と木々に囲まれた川の背景を表示します。</p>
+<h2>受入条件</h2>
+<ul>
+<li>渓流を選ぶと専用の川の背景と渓流名が、ヒットバーやタップボタンとともに表示される。（検証 1）</li>
+<li>いつもの釣り場には既存画像が割り当てられ、両方の背景がアプリに同梱されている。（検証 1）</li>
+</ul>
+<section><h2>シミュレータの実画面</h2><p>iPhone 17 Pro、iOS 26.2、日本語。今回の差分を適用したデバッグビルドを画面テスト中に撮影しました。</p><div class="review-shot-grid"><figure><img src="assets/tf-14-07/stream.png" alt="渓流を選んだあとの実画面。背景が川に変わり、既存の釣り操作を続けられます。"><figcaption>渓流を選んだあとの実画面。背景が川に変わり、既存の釣り操作を続けられます。</figcaption></figure></div></section><h2>コードの読み方</h2>
+<article><h3>釣り場ごとに背景を決める</h3><figure class="review-flow"><figcaption>処理フロー（15〜22行）</figcaption><ol><li>釣り画面が釣り場を受け取る</li><li>従来の海辺・渓流の川から画像名を選ぶ</li><li>既存と同じ配置で背景を表示する</li></ol></figure><div class="review-pair"><div class="review-code"><small>Fising-Touch-Game/Presentation/Feature/Fishing/Components/FishingSpot+Presentation.swift L15–22</small><pre tabindex="0" aria-label="コメント付きコード"><code><span class="syntax-comment">      注釈: 表示用画像を切り替える</span>
+<span class="line-number" aria-hidden="true">  15  </span>    var backgroundImageName: String {
+<span class="line-number" aria-hidden="true">  16  </span>        switch self {
+<span class="line-number" aria-hidden="true">  17  </span>        case .original:
+<span class="line-number" aria-hidden="true">  18  </span>            return &quot;HomeBackground&quot;
+<span class="line-number" aria-hidden="true">  19  </span>        case .stream:
+<span class="line-number" aria-hidden="true">  20  </span>            return &quot;StreamBackground&quot;
+<span class="line-number" aria-hidden="true">  21  </span>        }
+<span class="line-number" aria-hidden="true">  22  </span>    }</code></pre><details><summary>実コードを表示</summary><pre tabindex="0"><code><span class="line-number" aria-hidden="true">  15  </span>    var backgroundImageName: String {
+<span class="line-number" aria-hidden="true">  16  </span>        switch self {
+<span class="line-number" aria-hidden="true">  17  </span>        case .original:
+<span class="line-number" aria-hidden="true">  18  </span>            return &quot;HomeBackground&quot;
+<span class="line-number" aria-hidden="true">  19  </span>        case .stream:
+<span class="line-number" aria-hidden="true">  20  </span>            return &quot;StreamBackground&quot;
+<span class="line-number" aria-hidden="true">  21  </span>        }
+<span class="line-number" aria-hidden="true">  22  </span>    }</code></pre></details></div><section class="review-detail" aria-label="コードの説明"><p>釣り画面が、選ばれた釣り場の画像名を使います。</p><h4>1行ずつ読む</h4><ol><li><strong>L15</strong> 背景に使う画像名を文字列として定義します。</li><li><strong>L16</strong> 選ばれた釣り場に応じて分岐します。</li><li><strong>L17</strong> 従来の釣り場の場合に進みます。</li><li><strong>L18</strong> 既存の画像名を返します。</li><li><strong>L19</strong> 渓流の場合に進みます。</li><li><strong>L20</strong> 渓流用の画像名を返します。</li><li><strong>L21</strong> 釣り場ごとの分岐を閉じます。</li><li><strong>L22</strong> 画像名を取得する処理を閉じます。</li></ol>
+<h4>何を実現するコードか</h4><p>受入条件1と2です。選んだ釣り場に対応する画像名を返します。</p>
+<h4>操作してから何が起きるか</h4><p>渓流のときは StreamBackground を返し、釣り画面がその画像を背景に表示します。</p>
+<h4>コードの書き方を読む</h4><p>switch は列挙型の各ケースに処理を割り当てます。</p>
+<h4>名前と値の意味</h4><p>original は従来の釣り場で、stream は渓流です。backgroundImageName はアセットカタログで検索する名前です。</p>
+<h4>なぜこの作りにしたか</h4><p>画像の選び方は表示側に置くと、魚の出現や報酬といったゲームのルールから分離できます。</p>
+<h4>確かめたこと</h4><p>両方の画像名と同梱を単体テストで確かめ、渓流の実画面で操作ボタンが見えることを確認します。</p>
+</section></div></article>
+<h2>確認手順</h2>
+<ol>
+<li>ホームで「釣りを始める」を押し、「渓流」を選びます。</li>
+<li>釣り場名と川の背景が表示され、ヒットバーやタップボタンが読めることを確認します。</li>
+<li>背景の単体テストで、いつもの釣り場と渓流の両方の画像が読み込めることを確認します。</li>
+</ol>
+<h2>検証結果</h2>
+<ul>
+<li>1. python3 /tmp/touch-tf-14-07-check.py 成功</li>
+</ul>
+<h2>残る確認事項</h2>
+<ul>
+<li>図鑑による解放や渓流の新魚は後続タスクです。画面はiPhone 17 Proシミュレータで確認しました。</li>
+<li>単体13件と従来の画面テスト1件の成功に加えて、渓流の背景に絞った画面テストも成功しました。従来の画面テストを別に再実行した際はボタン操作が安定しないことがありました。</li>
+</ul>
+</main></body></html>
