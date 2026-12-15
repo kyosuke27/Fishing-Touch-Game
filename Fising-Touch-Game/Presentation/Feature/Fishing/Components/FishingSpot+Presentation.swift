@@ -10,4 +10,14 @@ extension FishingSpot {
             return "fishing.spot.stream"
         }
     }
+
+    /// 釣り画面で使う背景の画像名。
+    var backgroundImageName: String {
+        switch self {
+        case .original:
+            return "HomeBackground"
+        case .stream:
+            return "StreamBackground"
+        }
+    }
 }

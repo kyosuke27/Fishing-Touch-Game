@@ -113,7 +113,7 @@ struct FishingScreen: View {
     /// - Parameter size: 画面の表示サイズ。
     /// - Returns: クリップ済み背景View。
     private func fishingBackground(size: CGSize) -> some View {
-        Image("HomeBackground")
+        Image(spot.backgroundImageName)
             .resizable()
             .scaledToFill()
             .frame(width: size.width, height: size.height, alignment: .topLeading)

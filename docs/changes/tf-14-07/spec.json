@@ -1,0 +1,101 @@
+{
+  "title": "TF-14-07 渓流を選ぶと専用背景に切り替わる",
+  "purpose": "釣り場を変えたことが、釣りを始めた瞬間に景色から分かるようにします。",
+  "before": "いつもの釣り場と渓流を選んでも、釣り画面には同じ海辺の背景が出ていました。",
+  "after": "いつもの釣り場は海辺、渓流は岩と木々に囲まれた川の背景を表示します。",
+  "acceptance": [
+    {
+      "condition": "渓流を選ぶと専用の川の背景と渓流名が、ヒットバーやタップボタンとともに表示される。",
+      "checks": [
+        1
+      ]
+    },
+    {
+      "condition": "いつもの釣り場には既存画像が割り当てられ、両方の背景がアプリに同梱されている。",
+      "checks": [
+        1
+      ]
+    }
+  ],
+  "steps": [
+    "ホームで「釣りを始める」を押し、「渓流」を選びます。",
+    "釣り場名と川の背景が表示され、ヒットバーやタップボタンが読めることを確認します。",
+    "背景の単体テストで、いつもの釣り場と渓流の両方の画像が読み込めることを確認します。"
+  ],
+  "pending": [
+    "図鑑による解放や渓流の新魚は後続タスクです。画面はiPhone 17 Proシミュレータで確認しました。",
+    "単体13件と従来の画面テスト1件の成功に加えて、渓流の背景に絞った画面テストも成功しました。従来の画面テストを別に再実行した際はボタン操作が安定しないことがありました。"
+  ],
+  "reader_guide": [
+    "釣り場の名前と背景をそろえ、渓流に移ったことが一目で分かるようにします。",
+    "渓流を選んだときに、海辺の代わりに木々や岩に囲まれた川が見えれば合格です。",
+    "画像名は表示側で決めています。魚の抽選はこれまでと同じ処理を使います。"
+  ],
+  "asset_generation": {
+    "mode": "built-in image_gen",
+    "prompt": "Create a new portrait 9:19.5 background illustration for the same Japanese casual mobile fishing game as the supplied existing sea illustration, a STYLE reference only. Subject is a clearly recognizable freshwater mountain stream 渓流 in Japan on a bright sunny day. Friendly polished illustrated game background, luminous calm turquoise shallow water, rounded pale gray stones and airy forest, a tiny upstream cascade in the distance, fresh soft greens, clear morning blue sky. River flows from upper middle distance toward foreground. Keep central middle and bottom water large, light and low contrast with very little detail to allow blue timing UI and buttons to be overlaid in-game; frame rocky banks and foliage in the outer side edges. Keep the very top bright and calm for dark status text. No text, no UI, no border, no logos, no characters, no fishing rods, no ocean or beach. Full-bleed detailed 2D digital painted casual game art, cohesive with reference."
+  },
+  "screenshots": [
+    {
+      "path": "assets/tf-14-07/stream.png",
+      "caption": "渓流を選んだあとの実画面。背景が川に変わり、既存の釣り操作を続けられます。"
+    }
+  ],
+  "snippets": [
+    {
+      "source": "Fising-Touch-Game/Presentation/Feature/Fishing/Components/FishingSpot+Presentation.swift",
+      "start": 15,
+      "end": 22,
+      "title": "釣り場ごとに背景を決める",
+      "explain": "釣り画面が、選ばれた釣り場の画像名を使います。",
+      "diagram": [
+        "釣り画面が釣り場を受け取る",
+        "従来の海辺・渓流の川から画像名を選ぶ",
+        "既存と同じ配置で背景を表示する"
+      ],
+      "review": {
+        "specification": "受入条件1と2です。選んだ釣り場に対応する画像名を返します。",
+        "syntax": "switch は列挙型の各ケースに処理を割り当てます。",
+        "identifiers": "original は従来の釣り場で、stream は渓流です。backgroundImageName はアセットカタログで検索する名前です。",
+        "flow": "渓流のときは StreamBackground を返し、釣り画面がその画像を背景に表示します。",
+        "rationale": "画像の選び方は表示側に置くと、魚の出現や報酬といったゲームのルールから分離できます。",
+        "quality": "両方の画像名と同梱を単体テストで確かめ、渓流の実画面で操作ボタンが見えることを確認します。"
+      },
+      "line_notes": [
+        {
+          "line": 15,
+          "explanation": "背景に使う画像名を文字列として定義します。",
+          "comment": "表示用画像を切り替える"
+        },
+        {
+          "line": 16,
+          "explanation": "選ばれた釣り場に応じて分岐します。"
+        },
+        {
+          "line": 17,
+          "explanation": "従来の釣り場の場合に進みます。"
+        },
+        {
+          "line": 18,
+          "explanation": "既存の画像名を返します。"
+        },
+        {
+          "line": 19,
+          "explanation": "渓流の場合に進みます。"
+        },
+        {
+          "line": 20,
+          "explanation": "渓流用の画像名を返します。"
+        },
+        {
+          "line": 21,
+          "explanation": "釣り場ごとの分岐を閉じます。"
+        },
+        {
+          "line": 22,
+          "explanation": "画像名を取得する処理を閉じます。"
+        }
+      ]
+    }
+  ]
+}
