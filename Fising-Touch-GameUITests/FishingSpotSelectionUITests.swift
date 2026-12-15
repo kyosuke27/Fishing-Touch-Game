@@ -7,16 +7,16 @@ final class FishingSpotSelectionUITests: XCTestCase {
     func testCancelThenStartAtStream() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments += ["--ui-test-initial-game", "-AppleLanguages", "(ja)"]
+        app.launchArguments += ["--ui-test-initial-game", "--ui-test-stream-unlocked", "-AppleLanguages", "(ja)"]
         app.launch()
 
         let home = app.buttons["home.startFishing"]
         XCTAssertTrue(home.waitForExistence(timeout: 15))
         home.tap()
 
-        let stream = app.buttons["渓流"].firstMatch
+        let stream = app.buttons["fishing.spot.stream"]
         XCTAssertTrue(stream.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["いつもの釣り場"].firstMatch.exists)
+        XCTAssertTrue(app.buttons["fishing.spot.original"].exists)
         capture(app, name: "釣り場の選択")
         let close = app.buttons["閉じる"].firstMatch
         if close.exists {
@@ -46,13 +46,13 @@ final class FishingSpotSelectionUITests: XCTestCase {
     func testStreamBackgroundAppears() {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments += ["--ui-test-initial-game", "-AppleLanguages", "(ja)"]
+        app.launchArguments += ["--ui-test-initial-game", "--ui-test-stream-unlocked", "-AppleLanguages", "(ja)"]
         app.launch()
 
         let start = app.buttons["home.startFishing"]
         XCTAssertTrue(start.waitForExistence(timeout: 15))
         start.tap()
-        let stream = app.buttons["渓流"].firstMatch
+        let stream = app.buttons["fishing.spot.stream"]
         // 起動直後の描画中にタップが届かなかった場合は、画面が落ち着いてから開く。
         if !stream.waitForExistence(timeout: 3) {
             start.tap()
@@ -63,6 +63,28 @@ final class FishingSpotSelectionUITests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 8))
         XCTAssertEqual(name.label, "渓流")
         capture(app, name: "渓流の背景")
+    }
+
+    /// 初期状態では渓流は選択できず、図鑑の解放条件が分かる。
+    @MainActor
+    func testNewPlayerSeesLockedStreamAndItsRequirement() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["--ui-test-initial-game", "-AppleLanguages", "(ja)"]
+        app.launch()
+
+        let start = app.buttons["home.startFishing"]
+        XCTAssertTrue(start.waitForExistence(timeout: 15))
+        start.tap()
+        let stream = app.buttons["fishing.spot.stream"]
+        if !stream.waitForExistence(timeout: 3) {
+            start.tap()
+        }
+        XCTAssertTrue(stream.waitForExistence(timeout: 5))
+        XCTAssertFalse(stream.isEnabled)
+        XCTAssertTrue(stream.label.contains("0/3"))
+        XCTAssertTrue(app.buttons["fishing.spot.original"].isEnabled)
+        capture(app, name: "渓流の解放条件")
     }
 
     /// - Parameters:

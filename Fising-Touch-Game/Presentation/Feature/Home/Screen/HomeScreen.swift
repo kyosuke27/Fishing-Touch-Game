@@ -6,6 +6,8 @@ struct HomeScreen: View {
     @Binding private var selectedFishingSpot: FishingSpot?
     /// 釣り場の選択肢を表示するか。
     @State private var isSpotPickerPresented = false
+    /// 選択画面が閉じた後に開く釣り場。
+    @State private var pendingFishingSpot: FishingSpot?
     /// ショップ画面表示状態。
     @Binding private var isShopPresented: Bool
     /// 共通保存値
@@ -64,13 +66,13 @@ struct HomeScreen: View {
             }
         }
         .navigationBarHidden(true)
-        .confirmationDialog("fishing.spot.choose", isPresented: $isSpotPickerPresented, titleVisibility: .visible) {
-            ForEach(FishingSpot.allCases) { spot in
-                Button(spot.displayName) {
-                    beginFishing(at: spot)
-                }
+        .sheet(isPresented: $isSpotPickerPresented, onDismiss: finishChoosingFishingSpot) {
+            FishingSpotPicker(accesses: viewModel.state.fishingSpots) { spot in
+                pendingFishingSpot = spot
+                isSpotPickerPresented = false
             }
-            Button("common.close", role: .cancel) {}
+            .presentationDetents([.medium, .large])
+            .presentationBackground(Color(uiColor: .systemGroupedBackground))
         }
         .alert(
             String(localized: "home.baitSelection.title"),
@@ -181,6 +183,13 @@ struct HomeScreen: View {
         .accessibilityIdentifier("home.startFishing")
     }
     
+    /// 選択画面が閉じてから、選んだ釣り場を開く。
+    private func finishChoosingFishingSpot() {
+        guard let spot = pendingFishingSpot else { return }
+        pendingFishingSpot = nil
+        beginFishing(at: spot)
+    }
+
     /// 釣り場を選んだ時点で餌を消費し、釣りを開始する。
     /// - Parameter spot: 利用者が選んだ釣り場。
     private func beginFishing(at spot: FishingSpot) {

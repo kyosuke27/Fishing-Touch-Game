@@ -296,6 +296,12 @@
         }
       }
     },
+    "図鑑 %lld/%lld 種" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Fish discovered: %1$lld/%2$lld" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "図鑑 %1$lld/%2$lld 種" } }
+      }
+    },
     "fishing.spot.choose" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose a fishing spot" } },
