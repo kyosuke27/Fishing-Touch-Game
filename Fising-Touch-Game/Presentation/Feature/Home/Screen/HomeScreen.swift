@@ -2,8 +2,10 @@ import SwiftUI
 
 /// ホーム画面を表示するScreen。
 struct HomeScreen: View {
-    /// 釣り画面表示状態。
-    @Binding private var isFishingPresented: Bool
+    /// 選択した釣り場。
+    @Binding private var selectedFishingSpot: FishingSpot?
+    /// 釣り場の選択肢を表示するか。
+    @State private var isSpotPickerPresented = false
     /// ショップ画面表示状態。
     @Binding private var isShopPresented: Bool
     /// 共通保存値
@@ -18,14 +20,14 @@ struct HomeScreen: View {
     /// Screenを生成する。
     /// - Parameters:
     ///   - store: 共通ストア。
-    ///   - isFishingPresented: 釣り画面表示状態。
+    ///   - selectedFishingSpot: 選択した釣り場。
     ///   - isShopPresented: ショップ画面表示状態。
     init(
         store: GameSessionStore,
-        isFishingPresented: Binding<Bool>,
+        selectedFishingSpot: Binding<FishingSpot?>,
         isShopPresented: Binding<Bool>
     ) {
-        self._isFishingPresented = isFishingPresented
+        self._selectedFishingSpot = selectedFishingSpot
         self._isShopPresented = isShopPresented
         self.store = store
         self._viewModel = StateObject(wrappedValue: HomeScreenViewModel(store: store))
@@ -62,6 +64,14 @@ struct HomeScreen: View {
             }
         }
         .navigationBarHidden(true)
+        .confirmationDialog("fishing.spot.choose", isPresented: $isSpotPickerPresented, titleVisibility: .visible) {
+            ForEach(FishingSpot.allCases) { spot in
+                Button(spot.displayName) {
+                    beginFishing(at: spot)
+                }
+            }
+            Button("common.close", role: .cancel) {}
+        }
         .alert(
             String(localized: "home.baitSelection.title"),
             isPresented: $isBaitSelectionAlertPresented,
@@ -150,12 +160,11 @@ struct HomeScreen: View {
     /// 釣り開始ボタン。
     private var startButton: some View {
         Button {
-            guard store.consumeSelectedBait() else {
+            if store.canUseSelectedBait {
+                isSpotPickerPresented = true
+            } else {
                 isBaitSelectionAlertPresented = true
-                return
             }
-
-            isFishingPresented = true
         } label: {
             ZStack(alignment: .bottomLeading) {
                 Image("StartFishing")
@@ -169,8 +178,19 @@ struct HomeScreen: View {
             .shadow(color: GameTheme.mainBlue.opacity(0.24), radius: 18, x: 0, y: 12)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("home.startFishing")
     }
     
+    /// 釣り場を選んだ時点で餌を消費し、釣りを開始する。
+    /// - Parameter spot: 利用者が選んだ釣り場。
+    private func beginFishing(at spot: FishingSpot) {
+        guard store.consumeSelectedBait() else {
+            isBaitSelectionAlertPresented = true
+            return
+        }
+        selectedFishingSpot = spot
+    }
+
     /// 進行状況カード。
     private var progressCard: some View {
         HStack(spacing: 14) {

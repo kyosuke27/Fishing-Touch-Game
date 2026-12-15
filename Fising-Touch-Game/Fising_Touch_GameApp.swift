@@ -8,10 +8,30 @@ struct Fising_Touch_GameApp: App {
         MobileAds.shared.start()
         print("✅initial MobileAds")
     }
+    /// 画面テスト用の起動引数はデバッグビルドでだけ受け付ける。
+    private var isInitialGameUITest: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("--ui-test-initial-game")
+        #else
+        false
+        #endif
+    }
+
+    /// 画面テストでは、通常のセーブデータと別の保存先を使う。
+    private var uiTestRepository: UserGameDataRepository? {
+        #if DEBUG
+        return isInitialGameUITest ? InitialGameUITestRepository() : nil
+        #else
+        return nil
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(repository: uiTestRepository)
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                    // 画面テストはシステムの許可ダイアログと切り離す。
+                    guard !isInitialGameUITest else { return }
                     ATTrackingManager.requestTrackingAuthorization { status in
                         switch status {
                         case .notDetermined:
@@ -34,3 +54,21 @@ struct Fising_Touch_GameApp: App {
         }
     }
 }
+
+#if DEBUG
+/// 画面テストのデータをプロセス内に保持する保存先。
+private final class InitialGameUITestRepository: UserGameDataRepository {
+    /// 起動ごとに作る初期データ。
+    private var data = GameMaster.initialData
+
+    /// - Returns: この起動内のデータ。
+    func load() throws -> UserGameData {
+        data
+    }
+
+    /// - Parameter data: この起動内で更新したデータ。
+    func save(_ data: UserGameData) throws {
+        self.data = data
+    }
+}
+#endif

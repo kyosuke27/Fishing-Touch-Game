@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import Fising_Touch_Game
 
@@ -34,6 +35,25 @@ final class FishingSpotTests: XCTestCase {
             }
             XCTAssertEqual(actual, expected.map(Optional.some), bait.id)
         }
+    }
+
+    /// 選択した釣り場を使い、餌が重く設定した範囲外の魚を除く。
+    func testDrawTargetUsesSelectedSpot() throws {
+        let bait = BaitMaster(id: "test", name: "", description: "", price: 0, rarity: 1,
+                              rarityWeights: ["funa": 5, "tai": 1_000], imageName: "")
+        let target = DrawFishingTargetUseCaseImpl(spot: .stream).execute(bait: bait)
+        XCTAssertEqual(target.id, "funa")
+    }
+
+    /// いつもの釣り場と渓流がそれぞれアプリに同梱された背景を使う。
+    @MainActor
+    func testFishingSpotsUseDistinctBundledBackgrounds() async {
+        let original = FishingSpot.original.backgroundImageName
+        let stream = FishingSpot.stream.backgroundImageName
+        XCTAssertEqual(original, "HomeBackground")
+        XCTAssertEqual(stream, "StreamBackground")
+        XCTAssertNotNil(UIImage(named: original))
+        XCTAssertNotNil(UIImage(named: stream))
     }
 
     /// 重みゼロの魚と釣り場の範囲外の魚は抽選対象にならない。

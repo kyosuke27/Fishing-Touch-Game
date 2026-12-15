@@ -7,6 +7,8 @@ struct FishingScreen: View {
     @Environment(\.dismiss) private var dismiss
     /// 共通ストア。
     @ObservedObject private var store: GameSessionStore
+    /// 今回選んだ釣り場。
+    private let spot: FishingSpot
     /// 釣り画面ViewModel。
     @StateObject private var viewModel: FishingScreenViewModel
     /// 再挑戦時に表示するインタースティシャル広告ViewModel。
@@ -24,11 +26,16 @@ struct FishingScreen: View {
     /// Screenを生成する。
     /// - Parameters:
     ///   - store: 共通ストア。
+    ///   - spot: 選択した釣り場。
     ///   - onBaitSelectionRequired: 餌選択が必要な時に実行する処理。
-    init(store: GameSessionStore, onBaitSelectionRequired: @escaping () -> Void) {
+    init(store: GameSessionStore, spot: FishingSpot, onBaitSelectionRequired: @escaping () -> Void) {
         self.store = store
+        self.spot = spot
         self.onBaitSelectionRequired = onBaitSelectionRequired
-        self._viewModel = StateObject(wrappedValue: FishingScreenViewModel(store: store))
+        self._viewModel = StateObject(wrappedValue: FishingScreenViewModel(
+            store: store,
+            drawFishingTargetUseCase: DrawFishingTargetUseCaseImpl(spot: spot)
+        ))
     }
 
     var body: some View {
@@ -38,6 +45,10 @@ struct FishingScreen: View {
 
                 VStack(spacing: 22) {
                     header
+                    Text(spot.displayName)
+                        .font(.headline)
+                        .foregroundStyle(GameTheme.textPrimary)
+                        .accessibilityIdentifier("fishing.spot.name")
                     counters
                     Spacer(minLength: 20)
                     fishingArea(size: geometry.size)
@@ -102,7 +113,7 @@ struct FishingScreen: View {
     /// - Parameter size: 画面の表示サイズ。
     /// - Returns: クリップ済み背景View。
     private func fishingBackground(size: CGSize) -> some View {
-        Image("HomeBackground")
+        Image(spot.backgroundImageName)
             .resizable()
             .scaledToFill()
             .frame(width: size.width, height: size.height, alignment: .topLeading)
@@ -133,6 +144,7 @@ struct FishingScreen: View {
                     .frame(width: 44, height: 44)
                     .background(.white.opacity(0.88), in: Circle())
             }
+            .accessibilityIdentifier("fishing.close")
             StatusCard(
                 title: String(localized: "home.coin"),
                 value: "\(store.userData.coin)",

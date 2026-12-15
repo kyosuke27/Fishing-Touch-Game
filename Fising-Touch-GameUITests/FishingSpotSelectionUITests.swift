@@ -1,0 +1,78 @@
+import XCTest
+
+/// テスト専用の初期データで、釣り場の選択と餌の消費を確認する。
+final class FishingSpotSelectionUITests: XCTestCase {
+    /// 選択を取り消して釣り場を選び直し、選んだ釣り場で餌を1個だけ使う。
+    @MainActor
+    func testCancelThenStartAtStream() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["--ui-test-initial-game", "-AppleLanguages", "(ja)"]
+        app.launch()
+
+        let home = app.buttons["home.startFishing"]
+        XCTAssertTrue(home.waitForExistence(timeout: 15))
+        home.tap()
+
+        let stream = app.buttons["渓流"].firstMatch
+        XCTAssertTrue(stream.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["いつもの釣り場"].firstMatch.exists)
+        capture(app, name: "釣り場の選択")
+        let close = app.buttons["閉じる"].firstMatch
+        if close.exists {
+            close.tap()
+        } else {
+            // ポップオーバーではキャンセルボタンの代わりに領域外を押して閉じる。
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.25)).tap()
+        }
+        XCTAssertFalse(stream.exists)
+
+        home.tap()
+        XCTAssertTrue(stream.waitForExistence(timeout: 5))
+        stream.tap()
+        let name = app.staticTexts["fishing.spot.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 8))
+        XCTAssertEqual(name.label, "渓流")
+        capture(app, name: "渓流で釣り開始")
+
+        app.buttons["fishing.close"].tap()
+        XCTAssertTrue(home.waitForExistence(timeout: 5))
+        home.tap()
+        XCTAssertTrue(app.alerts.buttons["OK"].waitForExistence(timeout: 5))
+    }
+
+    /// 渓流を選んだ直後の釣り画面を確認し、背景の実画面を記録する。
+    @MainActor
+    func testStreamBackgroundAppears() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["--ui-test-initial-game", "-AppleLanguages", "(ja)"]
+        app.launch()
+
+        let start = app.buttons["home.startFishing"]
+        XCTAssertTrue(start.waitForExistence(timeout: 15))
+        start.tap()
+        let stream = app.buttons["渓流"].firstMatch
+        // 起動直後の描画中にタップが届かなかった場合は、画面が落ち着いてから開く。
+        if !stream.waitForExistence(timeout: 3) {
+            start.tap()
+        }
+        XCTAssertTrue(stream.waitForExistence(timeout: 5))
+        stream.tap()
+        let name = app.staticTexts["fishing.spot.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 8))
+        XCTAssertEqual(name.label, "渓流")
+        capture(app, name: "渓流の背景")
+    }
+
+    /// - Parameters:
+    ///   - app: 撮影するアプリ。
+    ///   - name: テスト結果内で使う画像名。
+    @MainActor
+    private func capture(_ app: XCUIApplication, name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
