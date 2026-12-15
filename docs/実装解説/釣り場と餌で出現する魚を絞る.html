@@ -1,0 +1,94 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:auto;padding:1.2rem;max-width:90rem;background:#fafaf7;color:#23372e;
+font:1rem/1.75 system-ui;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.4}h2{margin-top:2rem;border-bottom:1px solid #cdd9ce}
+.reader-guide{border:1px solid #cdd9ce;border-radius:.6rem;background:#f0f6f0;padding:1rem 1.25rem}
+.reader-guide h2{margin-top:0}.reader-guide li+li{margin-top:.5rem}
+.review-pair{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.review-code{position:sticky;top:1rem;min-width:0}
+.review-code pre{background:#182b29;color:#f1f8f5;padding:1rem;border-radius:.6rem;
+margin:.45rem 0 0;max-height:calc(100vh - 5rem);overflow:auto;white-space:pre;overflow-wrap:normal}
+.review-detail{min-width:0}
+.review-detail h4{margin:1rem 0 .25rem}
+.review-detail p{margin:0;white-space:pre-wrap}
+@media(max-width:48rem){
+  body{padding:.85rem;font-size:1rem;line-height:1.8}
+  h1{font-size:1.45rem}
+  h2{font-size:1.25rem}
+  h3{font-size:1.12rem}
+  .reader-guide{padding:.85rem}
+  .review-pair{display:flex;flex-direction:column;gap:1rem;overflow:visible}
+  .review-code,.review-detail{position:static;width:100%;min-width:0;box-sizing:border-box}
+  .review-code pre{max-height:none;overflow-x:auto;overflow-y:visible;padding:.75rem;white-space:pre-wrap;overflow-wrap:anywhere}
+  .review-code code{font-size:.95rem;line-height:1.7}
+  .review-detail ol{padding-left:1.5rem}
+  .review-detail li{margin-bottom:.65rem}
+  img{max-width:100%;height:auto}
+}
+code{font: .92rem/1.7 monospace}
+.line-number{user-select:none;color:#a3c6bb}
+.syntax-keyword{color:#e3c4ff;font-weight:600}.syntax-string{color:#bde899}
+.syntax-comment{color:#a3c6bb;font-style:italic}.syntax-number{color:#ffc38a}
+article{margin-block:1.6rem}small{color:#486354}
+</style>
+<title>TF-14-01 釣り場と餌で出現する魚を絞る</title><style>
+.review-shot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1rem}
+.review-shot-grid figure,.review-flow{margin:1rem 0;padding:.75rem;background:#eaf1eb;border-radius:.6rem}
+.review-shot-grid img{display:block;max-width:100%;height:auto}
+.review-flow ol{display:grid;gap:.55rem;padding:0 0 0 1.5rem;margin:.5rem 0}
+.review-flow li{background:#fff;padding:.3rem .65rem;border-radius:.35rem}
+.review-flow li+li{border-top:2px solid #2e6248}
+.review-code pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>TF-14-01 釣り場と餌で出現する魚を絞る</h1><small>基準 31cd88312063 · feature/tf-14-01-fishing-spots</small>
+<section class="reader-guide" aria-labelledby="reader-guide-title">
+<h2 id="reader-guide-title">レビューはここから</h2><ol>
+<li>釣り場と餌の両方で釣れる魚に絞ります。現在の画面では従来の釣り場で遊べます。</li>
+<li>重みは魚に割り当てる抽選枠の数です。枠が多いほど釣れやすくなります。</li>
+</ol></section>
+<h2>目的</h2><p>釣り場と餌の組み合わせで魚を抽選します。</p>
+<h2>変更前</h2><p>餌の重みだけで魚を選んでいました。</p>
+<h2>変更後</h2><p>釣り場の候補から、餌の重みが正の魚を抽選します。</p>
+<h2>受入条件</h2>
+<ul>
+<li>従来の釣り場で全餌の抽選結果が一致する。（検証 1）</li>
+<li>渓流では候補の魚だけが餌の重みどおりに選ばれる。（検証 1）</li>
+<li>重みゼロや範囲外の魚しかいない場合は候補がない。（検証 1）</li>
+<li>釣果と在庫の保存テストが引き続き通る。（検証 1）</li>
+</ul>
+<h2>コードの読み方</h2>
+<article><h3>抽選枠を作る</h3><figure class="review-flow"><figcaption>処理フロー（14〜19行）</figcaption><ol><li>釣り場の候補を読む</li><li>餌の重みが0の魚を除く</li><li>残った重みを合計する</li></ol></figure><div class="review-pair"><div class="review-code"><small>Fising-Touch-Game/Domain/Entity/FishingSpot.swift L14–19</small><pre tabindex="0" aria-label="コメント付きコード"><code><span class="syntax-comment">      注釈: 抽選対象を絞り込む</span>
+<span class="line-number" aria-hidden="true">  14  </span>        let candidates = availableFish.compactMap { fish -&gt; (fish: FishMaster, weight: Int)? in
+<span class="line-number" aria-hidden="true">  15  </span>            let weight = bait.rarityWeights[fish.id, default: 0]
+<span class="line-number" aria-hidden="true">  16  </span>            return weight &gt; 0 ? (fish, weight) : nil
+<span class="line-number" aria-hidden="true">  17  </span>        }
+<span class="line-number" aria-hidden="true">  18  </span>        let totalWeight = candidates.reduce(0) { $0 + $1.weight }
+<span class="line-number" aria-hidden="true">  19  </span>        guard totalWeight &gt; 0 else { return nil }</code></pre><details><summary>実コードを表示</summary><pre tabindex="0"><code><span class="line-number" aria-hidden="true">  14  </span>        let candidates = availableFish.compactMap { fish -&gt; (fish: FishMaster, weight: Int)? in
+<span class="line-number" aria-hidden="true">  15  </span>            let weight = bait.rarityWeights[fish.id, default: 0]
+<span class="line-number" aria-hidden="true">  16  </span>            return weight &gt; 0 ? (fish, weight) : nil
+<span class="line-number" aria-hidden="true">  17  </span>        }
+<span class="line-number" aria-hidden="true">  18  </span>        let totalWeight = candidates.reduce(0) { $0 + $1.weight }
+<span class="line-number" aria-hidden="true">  19  </span>        guard totalWeight &gt; 0 else { return nil }</code></pre></details></div><section class="review-detail" aria-label="コードの説明"><p>釣り場にいる魚から餌で釣れる魚だけを集めます。</p><h4>1行ずつ読む</h4><ol><li><strong>L14</strong> 魚と重みの組を作ります。</li><li><strong>L15</strong> 餌の重みを読み、未設定なら0にします。</li><li><strong>L16</strong> 重みが正の候補だけを残します。</li><li><strong>L17</strong> 変換処理を閉じます。</li><li><strong>L18</strong> 抽選枠を合計します。</li><li><strong>L19</strong> 抽選枠がなければ戻ります。</li></ol>
+<h4>何を実現するコードか</h4><p>受入条件1〜3です。</p>
+<h4>操作してから何が起きるか</h4><p>各魚の重みを読み、正なら候補にします。</p>
+<h4>コードの書き方を読む</h4><p>compactMap は nil を結果から除き、reduce は重みを合計します。</p>
+<h4>名前と値の意味</h4><p>candidates は魚と重みの組、totalWeight は抽選枠の総数です。</p>
+<h4>なぜこの作りにしたか</h4><p>釣り場にいない魚に抽選枠を割り当てると、範囲外の魚が当たるためです。</p>
+<h4>確かめたこと</h4><p>全餌の全抽選値と、候補なしをテストします。</p>
+</section></div></article>
+<h2>確認手順</h2>
+<ol>
+<li>Xcodeでシミュレータを選び、Fising-Touch-GameTestsを実行します。</li>
+<li>全抽選値を入力し、魚の順序と重みが期待どおりか確認します。</li>
+</ol>
+<h2>検証結果</h2>
+<ul>
+<li>1. xcodebuild -project Fising-Touch-Game.xcodeproj -scheme Fising-Touch-Game -destination &#x27;platform=iOS Simulator,id=D93E2E51-7D13-4428-8F35-DA29F058CC71&#x27; -derivedDataPath /tmp/touch-tf-10-01-derived -parallel-testing-enabled NO -only-testing:Fising-Touch-GameTests -resultBundlePath /tmp/touch-tf-14-01-verify.xcresult CODE_SIGNING_ALLOWED=NO &#x27;ADMOB_KEY=ca-app-pub-3940256099942544~1458002511&#x27; test 成功</li>
+</ul>
+<h2>残る確認事項</h2>
+<ul>
+<li>渓流の魚は既存のメダカ・フナ・どじょうを仮候補にしています。選択画面と渓流の新魚は別PRの対象です。</li>
+</ul>
+</main></body></html>
