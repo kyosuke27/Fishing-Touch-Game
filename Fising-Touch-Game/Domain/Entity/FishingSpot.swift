@@ -19,6 +19,10 @@ enum FishingSpot {
         guard totalWeight > 0 else { return nil }
 
         let value = roll(0..<totalWeight)
+        // 各魚に重みの数だけ抽選番号を割り当てる。
+        // 例: メダカ34枠・フナ22枠なら、メダカは0〜33、フナは34〜55。
+        // valueが40ならメダカの上限34を超え、フナの上限56より小さいのでフナが当たる。
+        // 前の魚の範囲はすでに判定済みなので、今の魚の上限だけを比較する。
         var upperBound = 0
         for candidate in candidates {
             upperBound += candidate.weight
@@ -26,6 +30,7 @@ enum FishingSpot {
                 return candidate.fish
             }
         }
+        // 指定範囲内の番号であれば、ループ内で必ず魚が決まる。
         return nil
     }
 
