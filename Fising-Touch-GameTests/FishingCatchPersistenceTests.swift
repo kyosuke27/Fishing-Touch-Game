@@ -77,10 +77,56 @@ final class FishingCatchPersistenceTests: XCTestCase {
         XCTAssertEqual(reopenedStore.userData.encyclopedia, GameMaster.initialData.encyclopedia)
     }
 
+    /// 初回と再挑戦の両方で、選択中の餌を魚抽選のUseCaseへ渡す。
+    func testStartAndRetryUseTheFishingTargetUseCase() async throws {
+        let directory = try makeSaveDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let store = GameSessionStore(repository: UserGameDataRepositoryImpl(directoryURL: directory))
+        let bait = try XCTUnwrap(GameMaster.bait(id: "premium_bait"))
+        let firstFish = try XCTUnwrap(GameMaster.fish(id: "medaka"))
+        let nextFish = try XCTUnwrap(GameMaster.fish(id: "tai"))
+        let useCase = FishingTargetStub(firstFish: firstFish, nextFish: nextFish)
+        let fishing = FishingScreenViewModel(store: store, drawFishingTargetUseCase: useCase)
+        XCTAssertEqual(fishing.state.targetFish.id, firstFish.id)
+
+        XCTAssertTrue(store.purchaseBait(bait))
+        store.selectBait(bait)
+        fishing.restart()
+
+        XCTAssertEqual(fishing.state.targetFish.id, nextFish.id)
+        XCTAssertEqual(useCase.baitIDs, [GameMaster.initialData.selectedBaitId, bait.id])
+    }
+
     /// - Returns: テストごとに分離された保存先。
     private func makeSaveDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
         return directory
+    }
+}
+
+/// 初回と再挑戦で別の魚を返し、受け取った餌を記録する。
+private final class FishingTargetStub: DrawFishingTargetUseCase {
+    /// 初回の魚。
+    private let firstFish: FishMaster
+    /// 2回目以降の魚。
+    private let nextFish: FishMaster
+    /// 呼び出し順に記録した餌のID。
+    private(set) var baitIDs: [String] = []
+
+    /// - Parameters:
+    ///   - firstFish: 初回に返す魚。
+    ///   - nextFish: 再挑戦時に返す魚。
+    init(firstFish: FishMaster, nextFish: FishMaster) {
+        self.firstFish = firstFish
+        self.nextFish = nextFish
+    }
+
+    /// - Parameter bait: ViewModelから受け取った餌。
+    /// - Returns: 呼び出し順に対応する魚。
+    func execute(bait: BaitMaster) -> FishMaster {
+        baitIDs.append(bait.id)
+        return baitIDs.count == 1 ? firstFish : nextFish
     }
 }
