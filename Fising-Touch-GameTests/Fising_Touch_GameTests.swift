@@ -10,7 +10,7 @@ import XCTest
 
 @MainActor
 final class Fising_Touch_GameTests: XCTestCase {
-    func testPurchaseBaitConsumesCoinAndAddsOwnership() {
+    func testPurchaseBaitConsumesCoinAndAddsOwnership() async {
         let repository = InMemoryRepository(data: GameMaster.initialData)
         let store = GameSessionStore(repository: repository)
         let premiumBait = try! XCTUnwrap(GameMaster.bait(id: "premium_bait"))
@@ -22,7 +22,7 @@ final class Fising_Touch_GameTests: XCTestCase {
         XCTAssertEqual(store.userData.coin, GameMaster.initialData.coin - premiumBait.price)
     }
 
-    func testRegisterCatchUnlocksEncyclopediaAndStoresHistory() {
+    func testRegisterCatchUnlocksEncyclopediaAndStoresHistory() async {
         let repository = InMemoryRepository(data: GameMaster.initialData)
         let store = GameSessionStore(repository: repository)
         let caughtFish = CaughtFish(
@@ -46,7 +46,7 @@ final class Fising_Touch_GameTests: XCTestCase {
         XCTAssertTrue(entry?.isUnlocked == true)
     }
 
-    func testSelectingOwnedBaitUpdatesCurrentBait() {
+    func testSelectingOwnedBaitUpdatesCurrentBait() async {
         var initial = GameMaster.initialData
         initial.baitQuantities["premium_bait"] = 1
         let repository = InMemoryRepository(data: initial)
@@ -58,7 +58,7 @@ final class Fising_Touch_GameTests: XCTestCase {
         XCTAssertEqual(store.selectedBait.id, "premium_bait")
     }
 
-    func testConsumeSelectedBaitDecreasesQuantity() {
+    func testConsumeSelectedBaitDecreasesQuantity() async {
         let repository = InMemoryRepository(data: GameMaster.initialData)
         let store = GameSessionStore(repository: repository)
 
@@ -68,7 +68,7 @@ final class Fising_Touch_GameTests: XCTestCase {
         XCTAssertEqual(store.baitCount(baitId: store.selectedBait.id), 0)
     }
 
-    func testConsumeSelectedBaitFailsWhenQuantityIsZero() {
+    func testConsumeSelectedBaitFailsWhenQuantityIsZero() async {
         var initial = GameMaster.initialData
         initial.baitQuantities[initial.selectedBaitId] = 0
         let repository = InMemoryRepository(data: initial)
