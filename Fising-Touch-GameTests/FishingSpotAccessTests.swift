@@ -49,6 +49,44 @@ final class FishingSpotAccessTests: XCTestCase {
         XCTAssertEqual(reopenedHome.state.fishingSpots, home.state.fishingSpots)
     }
 
+    /// 新魚の図鑑行がない旧セーブでも、渓流限定魚の初釣果と再釣果を保存できる。
+    func testLegacySaveRegistersAndRestoresNewStreamFish() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let repository = UserGameDataRepositoryImpl(directoryURL: directory)
+        var saved = GameMaster.initialData
+        let newIDs = Set(GameMaster.streamFish.map(\.id))
+        saved.encyclopedia.removeAll { newIDs.contains($0.fishId) }
+        saved.encyclopedia[0].isUnlocked = true
+        saved.encyclopedia[0].caughtCount = 2
+        try repository.save(saved)
+
+        let store = GameSessionStore(repository: repository)
+        for fish in GameMaster.streamFish {
+            let firstCatch = store.registerCatch(makeCatch(fishID: fish.id))
+            XCTAssertTrue(firstCatch.isNewFish)
+            XCTAssertTrue(firstCatch.isNewRecord)
+            let repeatCatch = store.registerCatch(makeCatch(fishID: fish.id))
+            XCTAssertFalse(repeatCatch.isNewFish)
+            XCTAssertFalse(repeatCatch.isNewRecord)
+        }
+
+        let restored = try repository.load()
+        XCTAssertEqual(Array(restored.encyclopedia.prefix(saved.encyclopedia.count)), saved.encyclopedia)
+        for fish in GameMaster.streamFish {
+            let entries = restored.encyclopedia.filter { $0.fishId == fish.id }
+            XCTAssertEqual(entries.count, 1)
+            let entry = try XCTUnwrap(entries.first)
+            XCTAssertTrue(entry.isUnlocked)
+            XCTAssertEqual(entry.caughtCount, 2)
+            XCTAssertEqual(entry.maxWeight, 1)
+            XCTAssertEqual(entry.firstCaughtAt, Date(timeIntervalSince1970: 1_000))
+        }
+        XCTAssertEqual(restored.catchHistory.count, newIDs.count * 2)
+    }
+
     /// - Parameter fishID: 登録する魚のID。
     /// - Returns: テスト用の釣果。
     private func makeCatch(fishID: String) -> CaughtFish {

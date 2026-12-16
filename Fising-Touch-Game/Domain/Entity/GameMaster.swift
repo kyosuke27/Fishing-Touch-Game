@@ -2,8 +2,11 @@ import Foundation
 
 /// ゲーム内で固定のマスタデータを提供する定義群。
 enum GameMaster {
-    /// 魚マスタ一覧。
-    static let fishes: [FishMaster] = [
+    /// 図鑑と魚IDからの検索に使う全魚種。
+    static let fishes: [FishMaster] = originalFish + streamFish
+
+    /// いつもの釣り場で釣れる、従来の魚種。
+    static let originalFish: [FishMaster] = [
         FishMaster(
             id: "medaka",
             name: "メダカ",
@@ -149,6 +152,62 @@ enum GameMaster {
         )
     ]
 
+    /// 渓流でだけ釣れる魚種。表示と抽選ではこの順に扱う。
+    static let streamFish: [FishMaster] = [
+        FishMaster(
+            id: "yamame",
+            name: "ヤマメ",
+            rarity: 2,
+            description: "銀色の体に並ぶ楕円形の模様が目印。",
+            requiredHits: 2,
+            hitZoneWidth: 0.23,
+            barSpeed: 1.5,
+            minWeight: 0.1,
+            maxWeight: 0.4,
+            rewardCoin: 100,
+            assetName: "fish.fill"
+        ),
+        FishMaster(
+            id: "iwana",
+            name: "イワナ",
+            rarity: 3,
+            description: "暗い体色に淡い斑点が浮かぶ、冷たい渓流の魚。",
+            requiredHits: 3,
+            hitZoneWidth: 0.19,
+            barSpeed: 1.3,
+            minWeight: 0.2,
+            maxWeight: 0.7,
+            rewardCoin: 150,
+            assetName: "fish.fill"
+        ),
+        FishMaster(
+            id: "nijimasu",
+            name: "ニジマス",
+            rarity: 4,
+            description: "体の横を走る桃色の帯と細かな黒い斑点が目印。",
+            requiredHits: 4,
+            hitZoneWidth: 0.15,
+            barSpeed: 1.1,
+            minWeight: 0.4,
+            maxWeight: 1.4,
+            rewardCoin: 210,
+            assetName: "fish.circle.fill"
+        ),
+        FishMaster(
+            id: "kajika",
+            name: "カジカ",
+            rarity: 2,
+            description: "大きな頭と扇形の胸びれが目印。渓流の石の間にひそむ。",
+            requiredHits: 2,
+            hitZoneWidth: 0.25,
+            barSpeed: 1.6,
+            minWeight: 0.05,
+            maxWeight: 0.2,
+            rewardCoin: 90,
+            assetName: "fish.fill"
+        )
+    ]
+
     /// 餌マスタ一覧。
     static let baits: [BaitMaster] = [
         BaitMaster(
@@ -159,7 +218,8 @@ enum GameMaster {
             rarity: 1,
             rarityWeights: [
                 "medaka": 34, "funa": 22, "dojo": 11, "kisu": 9, "aji": 9,
-                "isaki": 6, "suzuki": 4, "tai": 3, "kanpachi": 2, "maguro": 1, "same": 0
+                "isaki": 6, "suzuki": 4, "tai": 3, "kanpachi": 2, "maguro": 1, "same": 0,
+                "yamame": 22, "iwana": 7, "nijimasu": 0, "kajika": 15
             ],
             imageName: "Aoisome"
         ),
@@ -171,7 +231,8 @@ enum GameMaster {
             rarity: 4,
             rarityWeights: [
                 "medaka": 12, "funa": 6, "dojo": 9, "kisu": 10, "aji": 13,
-                "isaki": 14, "suzuki": 12, "tai": 11, "kanpachi": 7, "maguro": 4, "same": 2
+                "isaki": 14, "suzuki": 12, "tai": 11, "kanpachi": 7, "maguro": 4, "same": 2,
+                "yamame": 14, "iwana": 26, "nijimasu": 22, "kajika": 8
             ],
             imageName: "Ebi"
         ),
@@ -183,7 +244,8 @@ enum GameMaster {
             rarity: 2,
             rarityWeights: [
                 "medaka": 25, "funa": 16, "dojo": 11, "kisu": 11, "aji": 11,
-                "isaki": 8, "suzuki": 6, "tai": 5, "kanpachi": 4, "maguro": 2, "same": 1
+                "isaki": 8, "suzuki": 6, "tai": 5, "kanpachi": 4, "maguro": 2, "same": 1,
+                "yamame": 22, "iwana": 18, "nijimasu": 8, "kajika": 12
             ],
             imageName: "Okiami"
         ),
@@ -195,7 +257,8 @@ enum GameMaster {
             rarity: 3,
             rarityWeights: [
                 "medaka": 16, "funa": 9, "dojo": 9, "kisu": 11, "aji": 12,
-                "isaki": 12, "suzuki": 10, "tai": 8, "kanpachi": 7, "maguro": 4, "same": 2
+                "isaki": 12, "suzuki": 10, "tai": 8, "kanpachi": 7, "maguro": 4, "same": 2,
+                "yamame": 12, "iwana": 22, "nijimasu": 14, "kajika": 8
             ],
             imageName: "Kibinago"
         ),
@@ -207,7 +270,8 @@ enum GameMaster {
             rarity: 5,
             rarityWeights: [
                 "medaka": 4, "funa": 2, "dojo": 4, "kisu": 6, "aji": 8,
-                "isaki": 12, "suzuki": 14, "tai": 16, "kanpachi": 14, "maguro": 12, "same": 10
+                "isaki": 12, "suzuki": 14, "tai": 16, "kanpachi": 14, "maguro": 12, "same": 10,
+                "yamame": 5, "iwana": 10, "nijimasu": 30, "kajika": 3
             ],
             imageName: "IkiAzi"
         ),
@@ -219,7 +283,8 @@ enum GameMaster {
             rarity: 4,
             rarityWeights: [
                 "medaka": 7, "funa": 4, "dojo": 6, "kisu": 8, "aji": 10,
-                "isaki": 12, "suzuki": 14, "tai": 14, "kanpachi": 12, "maguro": 10, "same": 6
+                "isaki": 12, "suzuki": 14, "tai": 14, "kanpachi": 12, "maguro": 10, "same": 6,
+                "yamame": 7, "iwana": 15, "nijimasu": 24, "kajika": 7
             ],
             imageName: "IkaKirimi"
         )

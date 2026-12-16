@@ -81,7 +81,7 @@ private struct CatchHistoryCard: View {
         HStack(spacing: 14) {
             FishBadge(fish: fish ?? GameMaster.fishes[0], size: 64)
             VStack(alignment: .leading, spacing: 6) {
-                Text(catchRecord.fishName)
+                Text(LocalizedStringKey(catchRecord.fishName))
                     .font(.title3.bold())
                     .foregroundStyle(GameTheme.textPrimary)
 

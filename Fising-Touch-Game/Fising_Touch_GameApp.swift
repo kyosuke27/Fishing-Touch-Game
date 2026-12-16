@@ -21,8 +21,11 @@ struct Fising_Touch_GameApp: App {
     private var uiTestRepository: UserGameDataRepository? {
         #if DEBUG
         guard isInitialGameUITest else { return nil }
-        let unlockStream = ProcessInfo.processInfo.arguments.contains("--ui-test-stream-unlocked")
-        return InitialGameUITestRepository(unlockStream: unlockStream)
+        let arguments = ProcessInfo.processInfo.arguments
+        return InitialGameUITestRepository(
+            unlockStream: arguments.contains("--ui-test-stream-unlocked"),
+            includeStreamCatches: arguments.contains("--ui-test-stream-catches")
+        )
         #else
         return nil
         #endif
@@ -63,13 +66,24 @@ private final class InitialGameUITestRepository: UserGameDataRepository {
     /// 起動ごとに作る初期データ。
     private var data: UserGameData
 
-    /// - Parameter unlockStream: 図鑑を渓流の解放条件まで進めた状態で開始するか。
-    init(unlockStream: Bool) {
+    /// - Parameters:
+    ///   - unlockStream: 図鑑を渓流の解放条件まで進めた状態で開始するか。
+    ///   - includeStreamCatches: 画面確認用に渓流の新魚種の釣果を用意するか。
+    init(unlockStream: Bool, includeStreamCatches: Bool) {
         data = GameMaster.initialData
         if unlockStream {
             for index in data.encyclopedia.indices.prefix(FishingSpot.stream.requiredDiscoveredFishCount) {
                 data.encyclopedia[index].isUnlocked = true
                 data.encyclopedia[index].caughtCount = 1
+            }
+        }
+        if includeStreamCatches {
+            let register = RegisterCatchUseCaseImpl()
+            for fish in GameMaster.streamFish.reversed() {
+                let record = CaughtFish(id: fish.id, fishId: fish.id, fishName: fish.name,
+                                        rarity: fish.rarity, weight: fish.minWeight,
+                                        rewardCoin: fish.rewardCoin, caughtAt: Date())
+                data = register.execute(userData: data, caughtFish: record).userData
             }
         }
     }

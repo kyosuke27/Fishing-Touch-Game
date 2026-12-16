@@ -2,7 +2,7 @@
 enum FishingSpot: String, CaseIterable, Identifiable {
     /// 従来の釣り場。
     case original
-    /// 渓流。現在の魚から淡水魚を候補に使う。
+    /// 渓流。従来の淡水魚と、渓流でだけ釣れる魚が出現する。
     case stream
 
     /// 表示や遷移で同じ釣り場を識別するためのID。
@@ -51,10 +51,10 @@ enum FishingSpot: String, CaseIterable, Identifiable {
     var availableFish: [FishMaster] {
         switch self {
         case .original:
-            return GameMaster.fishes
+            return GameMaster.originalFish
         case .stream:
             let fishIDs: Set<String> = ["medaka", "funa", "dojo"]
-            return GameMaster.fishes.filter { fishIDs.contains($0.id) }
+            return GameMaster.originalFish.filter { fishIDs.contains($0.id) } + GameMaster.streamFish
         }
     }
 }

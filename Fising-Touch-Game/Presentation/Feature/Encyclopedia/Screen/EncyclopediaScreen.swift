@@ -120,7 +120,7 @@ private struct FishDetailScreen: View {
                 VStack(spacing: 18) {
                     VStack(spacing: 12) {
                         FishBadge(fish: fish, size: 120)
-                        Text(fish.name)
+                        Text(LocalizedStringKey(fish.name))
                             .font(.system(size: 34, weight: .black, design: .rounded))
                             .foregroundStyle(GameTheme.textPrimary)
                         RarityStars(rarity: fish.rarity)
@@ -131,7 +131,7 @@ private struct FishDetailScreen: View {
                         Label(String(localized: "encyclopedia.description"), systemImage: "text.alignleft")
                             .font(.headline)
                             .foregroundStyle(GameTheme.textPrimary)
-                        Text(fish.description)
+                        Text(LocalizedStringKey(fish.description))
                             .foregroundStyle(GameTheme.textSecondary)
                         Divider()
                         DetailRow(title: String(localized: "encyclopedia.maxWeight"), value: entry.maxWeight?.formattedWeight ?? "-")
@@ -157,7 +157,7 @@ private struct EncyclopediaCard: View {
     var body: some View {
         VStack(spacing: 4) {
             FishBadge(fish: fish, size: 88)
-            Text(fish.name)
+            Text(LocalizedStringKey(fish.name))
                 .font(.headline.bold())
                 .foregroundStyle(GameTheme.textPrimary)
             RarityStars(rarity: fish.rarity)
