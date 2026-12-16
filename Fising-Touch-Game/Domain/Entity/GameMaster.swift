@@ -192,6 +192,19 @@ enum GameMaster {
             maxWeight: 1.4,
             rewardCoin: 210,
             assetName: "fish.circle.fill"
+        ),
+        FishMaster(
+            id: "kajika",
+            name: "カジカ",
+            rarity: 2,
+            description: "大きな頭と扇形の胸びれが目印。渓流の石の間にひそむ。",
+            requiredHits: 2,
+            hitZoneWidth: 0.25,
+            barSpeed: 1.6,
+            minWeight: 0.05,
+            maxWeight: 0.2,
+            rewardCoin: 90,
+            assetName: "fish.fill"
         )
     ]
 
@@ -206,7 +219,7 @@ enum GameMaster {
             rarityWeights: [
                 "medaka": 34, "funa": 22, "dojo": 11, "kisu": 9, "aji": 9,
                 "isaki": 6, "suzuki": 4, "tai": 3, "kanpachi": 2, "maguro": 1, "same": 0,
-                "yamame": 22, "iwana": 7, "nijimasu": 0
+                "yamame": 22, "iwana": 7, "nijimasu": 0, "kajika": 15
             ],
             imageName: "Aoisome"
         ),
@@ -219,7 +232,7 @@ enum GameMaster {
             rarityWeights: [
                 "medaka": 12, "funa": 6, "dojo": 9, "kisu": 10, "aji": 13,
                 "isaki": 14, "suzuki": 12, "tai": 11, "kanpachi": 7, "maguro": 4, "same": 2,
-                "yamame": 14, "iwana": 26, "nijimasu": 22
+                "yamame": 14, "iwana": 26, "nijimasu": 22, "kajika": 8
             ],
             imageName: "Ebi"
         ),
@@ -232,7 +245,7 @@ enum GameMaster {
             rarityWeights: [
                 "medaka": 25, "funa": 16, "dojo": 11, "kisu": 11, "aji": 11,
                 "isaki": 8, "suzuki": 6, "tai": 5, "kanpachi": 4, "maguro": 2, "same": 1,
-                "yamame": 22, "iwana": 18, "nijimasu": 8
+                "yamame": 22, "iwana": 18, "nijimasu": 8, "kajika": 12
             ],
             imageName: "Okiami"
         ),
@@ -245,7 +258,7 @@ enum GameMaster {
             rarityWeights: [
                 "medaka": 16, "funa": 9, "dojo": 9, "kisu": 11, "aji": 12,
                 "isaki": 12, "suzuki": 10, "tai": 8, "kanpachi": 7, "maguro": 4, "same": 2,
-                "yamame": 12, "iwana": 22, "nijimasu": 14
+                "yamame": 12, "iwana": 22, "nijimasu": 14, "kajika": 8
             ],
             imageName: "Kibinago"
         ),
@@ -258,7 +271,7 @@ enum GameMaster {
             rarityWeights: [
                 "medaka": 4, "funa": 2, "dojo": 4, "kisu": 6, "aji": 8,
                 "isaki": 12, "suzuki": 14, "tai": 16, "kanpachi": 14, "maguro": 12, "same": 10,
-                "yamame": 5, "iwana": 10, "nijimasu": 30
+                "yamame": 5, "iwana": 10, "nijimasu": 30, "kajika": 3
             ],
             imageName: "IkiAzi"
         ),
@@ -271,7 +284,7 @@ enum GameMaster {
             rarityWeights: [
                 "medaka": 7, "funa": 4, "dojo": 6, "kisu": 8, "aji": 10,
                 "isaki": 12, "suzuki": 14, "tai": 14, "kanpachi": 12, "maguro": 10, "same": 6,
-                "yamame": 7, "iwana": 15, "nijimasu": 24
+                "yamame": 7, "iwana": 15, "nijimasu": 24, "kajika": 7
             ],
             imageName: "IkaKirimi"
         )

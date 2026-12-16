@@ -49,7 +49,7 @@ final class FishingSpotAccessTests: XCTestCase {
         XCTAssertEqual(reopenedHome.state.fishingSpots, home.state.fishingSpots)
     }
 
-    /// 新魚の図鑑行がない旧セーブでも、3種の初釣果と再釣果を保存できる。
+    /// 新魚の図鑑行がない旧セーブでも、渓流限定魚の初釣果と再釣果を保存できる。
     func testLegacySaveRegistersAndRestoresNewStreamFish() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
@@ -84,7 +84,7 @@ final class FishingSpotAccessTests: XCTestCase {
             XCTAssertEqual(entry.maxWeight, 1)
             XCTAssertEqual(entry.firstCaughtAt, Date(timeIntervalSince1970: 1_000))
         }
-        XCTAssertEqual(restored.catchHistory.count, 6)
+        XCTAssertEqual(restored.catchHistory.count, newIDs.count * 2)
     }
 
     /// - Parameter fishID: 登録する魚のID。

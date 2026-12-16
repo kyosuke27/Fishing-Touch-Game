@@ -111,6 +111,9 @@ extension FishMaster {
         case "nijimasu":
             "Nijimasu"
 
+        case "kajika":
+            "Kajika"
+
         case "secret":
             "SecretFish"
 
