@@ -7,8 +7,9 @@ final class FishingSpotTests: XCTestCase {
     /// 従来の釣り場で、各餌の魚ごとの出現範囲が変わらないことを確認する。
     func testOriginalSpotKeepsExistingWeightsForAllBaits() {
         for bait in GameMaster.baits {
-            let expected = GameMaster.fishes.flatMap { fish in
-                Array(repeating: fish.id, count: bait.rarityWeights[fish.id, default: 0])
+            let ids = ["medaka", "funa", "dojo", "kisu", "aji", "isaki", "suzuki", "tai", "kanpachi", "maguro", "same"]
+            let expected = ids.flatMap { id in
+                Array(repeating: id, count: bait.rarityWeights[id, default: 0])
             }
             let actual = expected.indices.map { value in
                 FishingSpot.original.drawFish(using: bait) { range in
@@ -23,7 +24,7 @@ final class FishingSpotTests: XCTestCase {
     /// 渓流の範囲では淡水魚だけが出現し、餌に応じて重みが変わる。
     func testStreamUsesOnlyItsFishAndTheirBaitWeights() {
         for bait in GameMaster.baits {
-            let expected = ["medaka", "funa", "dojo"].flatMap { id in
+            let expected = ["medaka", "funa", "dojo", "yamame", "iwana", "nijimasu"].flatMap { id in
                 Array(repeating: id, count: bait.rarityWeights[id, default: 0])
             }
             XCTAssertFalse(expected.isEmpty)
@@ -54,6 +55,35 @@ final class FishingSpotTests: XCTestCase {
         XCTAssertEqual(stream, "StreamBackground")
         XCTAssertNotNil(UIImage(named: original))
         XCTAssertNotNil(UIImage(named: stream))
+    }
+
+    /// 基本餌と高級餌では、渓流の新魚種に割り当てられる枠数が異なる。
+    func testStreamFishVaryByBait() throws {
+        let normal = try XCTUnwrap(GameMaster.bait(id: "normal_bait"))
+        let shrimp = try XCTUnwrap(GameMaster.bait(id: "premium_bait"))
+        for (bait, expectedCounts) in [(normal, [22, 7, 0]), (shrimp, [14, 26, 22])] {
+            var bounds = 0..<0
+            _ = FishingSpot.stream.drawFish(using: bait) {
+                bounds = $0
+                return $0.lowerBound
+            }
+            for (fish, expected) in zip(GameMaster.streamFish, expectedCounts) {
+                let count = bounds.filter { value in
+                    FishingSpot.stream.drawFish(using: bait) { _ in value }?.id == fish.id
+                }.count
+                XCTAssertEqual(count, expected, fish.id)
+            }
+        }
+    }
+
+    /// 新しい3種の名前に対応する画像がアプリに同梱される。
+    @MainActor
+    func testStreamFishUseDistinctBundledIllustrations() async {
+        let images = GameMaster.streamFish.map(\.displayImageName)
+        XCTAssertEqual(images, ["Yamame", "Iwana", "Nijimasu"])
+        for name in images {
+            XCTAssertNotNil(UIImage(named: name), name)
+        }
     }
 
     /// 重みゼロの魚と釣り場の範囲外の魚は抽選対象にならない。

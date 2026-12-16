@@ -102,6 +102,15 @@ extension FishMaster {
         case "same":
             "Same"
 
+        case "yamame":
+            "Yamame"
+
+        case "iwana":
+            "Iwana"
+
+        case "nijimasu":
+            "Nijimasu"
+
         case "secret":
             "SecretFish"
 

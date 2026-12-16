@@ -55,7 +55,7 @@ struct ResultOverlay: View {
                 .scaledToFit()
                 .frame(height: 56)
 
-            Text(catchRecord.fishName)
+            Text(LocalizedStringKey(catchRecord.fishName))
                 .font(.system(size: 30, weight: .black, design: .rounded))
                 .foregroundStyle(GameTheme.mainBlue)
                 .multilineTextAlignment(.center)

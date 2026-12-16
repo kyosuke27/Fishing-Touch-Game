@@ -57,6 +57,18 @@ struct RegisterCatchUseCaseImpl: RegisterCatchUseCase {
             }
 
             updatedData.encyclopedia[index] = entry
+        } else if GameMaster.fish(id: caughtFish.fishId) != nil {
+            // 新魚種の行がない既存セーブでは、初めて釣ったときに図鑑へ追加する。
+            updatedData.encyclopedia.append(EncyclopediaEntry(
+                id: caughtFish.fishId,
+                fishId: caughtFish.fishId,
+                isUnlocked: true,
+                caughtCount: 1,
+                maxWeight: caughtFish.weight,
+                firstCaughtAt: caughtFish.caughtAt
+            ))
+            isNewFish = true
+            isNewRecord = true
         }
 
         return RegisterCatchUseCaseResult(

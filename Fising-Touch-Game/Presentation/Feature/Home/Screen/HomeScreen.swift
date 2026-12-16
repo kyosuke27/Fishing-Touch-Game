@@ -243,6 +243,7 @@ struct HomeScreen: View {
                     imageName: "FishList",
                 )
             }
+            .accessibilityIdentifier("home.catchHistory")
             
             NavigationLink {
                 ShopScreen(store: store)
