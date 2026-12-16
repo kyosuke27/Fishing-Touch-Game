@@ -2,16 +2,16 @@ import XCTest
 
 /// 渓流の新魚種が釣果画面に表示されることを確認する。
 final class StreamFishUITests: XCTestCase {
-    /// 日本語の釣果画面で3種を確認し、レビュー用の実画面を撮影する。
+    /// 日本語の釣果画面で4種を確認し、レビュー用の実画面を撮影する。
     @MainActor
     func testStreamFishAppearInJapaneseCatchHistory() {
-        checkCatchHistory(language: "ja", names: ["ヤマメ", "イワナ", "ニジマス"])
+        checkCatchHistory(language: "ja", names: ["ヤマメ", "イワナ", "ニジマス", "カジカ"])
     }
 
     /// 同じ釣果データから英語名を表示できることを確認する。
     @MainActor
     func testStreamFishAppearInEnglishCatchHistory() {
-        checkCatchHistory(language: "en", names: ["Yamame", "Japanese char", "Rainbow trout"])
+        checkCatchHistory(language: "en", names: ["Yamame", "Japanese char", "Rainbow trout", "River sculpin"])
     }
 
     /// - Parameters:

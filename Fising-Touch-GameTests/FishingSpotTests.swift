@@ -24,7 +24,7 @@ final class FishingSpotTests: XCTestCase {
     /// 渓流の範囲では淡水魚だけが出現し、餌に応じて重みが変わる。
     func testStreamUsesOnlyItsFishAndTheirBaitWeights() {
         for bait in GameMaster.baits {
-            let expected = ["medaka", "funa", "dojo", "yamame", "iwana", "nijimasu"].flatMap { id in
+            let expected = ["medaka", "funa", "dojo", "yamame", "iwana", "nijimasu", "kajika"].flatMap { id in
                 Array(repeating: id, count: bait.rarityWeights[id, default: 0])
             }
             XCTAssertFalse(expected.isEmpty)
@@ -61,7 +61,7 @@ final class FishingSpotTests: XCTestCase {
     func testStreamFishVaryByBait() throws {
         let normal = try XCTUnwrap(GameMaster.bait(id: "normal_bait"))
         let shrimp = try XCTUnwrap(GameMaster.bait(id: "premium_bait"))
-        for (bait, expectedCounts) in [(normal, [22, 7, 0]), (shrimp, [14, 26, 22])] {
+        for (bait, expectedCounts) in [(normal, [22, 7, 0, 15]), (shrimp, [14, 26, 22, 8])] {
             var bounds = 0..<0
             _ = FishingSpot.stream.drawFish(using: bait) {
                 bounds = $0
@@ -76,11 +76,11 @@ final class FishingSpotTests: XCTestCase {
         }
     }
 
-    /// 新しい3種の名前に対応する画像がアプリに同梱される。
+    /// 渓流の4種の名前に対応する画像がアプリに同梱される。
     @MainActor
     func testStreamFishUseDistinctBundledIllustrations() async {
         let images = GameMaster.streamFish.map(\.displayImageName)
-        XCTAssertEqual(images, ["Yamame", "Iwana", "Nijimasu"])
+        XCTAssertEqual(images, ["Yamame", "Iwana", "Nijimasu", "Kajika"])
         for name in images {
             XCTAssertNotNil(UIImage(named: name), name)
         }
