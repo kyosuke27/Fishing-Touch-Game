@@ -1,0 +1,89 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:auto;padding:1.2rem;max-width:90rem;background:#fafaf7;color:#23372e;
+font:1rem/1.75 system-ui;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.4}h2{margin-top:2rem;border-bottom:1px solid #cdd9ce}
+.reader-guide{border:1px solid #cdd9ce;border-radius:.6rem;background:#f0f6f0;padding:1rem 1.25rem}
+.reader-guide h2{margin-top:0}.reader-guide li+li{margin-top:.5rem}
+.review-pair{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.review-code{position:sticky;top:1rem;min-width:0}
+.review-code pre{background:#182b29;color:#f1f8f5;padding:1rem;border-radius:.6rem;
+margin:.45rem 0 0;max-height:calc(100vh - 5rem);overflow:auto;white-space:pre;overflow-wrap:normal}
+.review-detail{min-width:0}
+.review-detail h4{margin:1rem 0 .25rem}
+.review-detail p{margin:0;white-space:pre-wrap}
+@media(max-width:48rem){
+  body{padding:.85rem;font-size:1rem;line-height:1.8}
+  h1{font-size:1.45rem}
+  h2{font-size:1.25rem}
+  h3{font-size:1.12rem}
+  .reader-guide{padding:.85rem}
+  .review-pair{display:flex;flex-direction:column;gap:1rem;overflow:visible}
+  .review-code,.review-detail{position:static;width:100%;min-width:0;box-sizing:border-box}
+  .review-code pre{max-height:none;overflow-x:auto;overflow-y:visible;padding:.75rem;white-space:pre-wrap;overflow-wrap:anywhere}
+  .review-code code{font-size:.95rem;line-height:1.7}
+  .review-detail ol{padding-left:1.5rem}
+  .review-detail li{margin-bottom:.65rem}
+  img{max-width:100%;height:auto}
+}
+code{font: .92rem/1.7 monospace}
+.line-number{user-select:none;color:#a3c6bb}
+.syntax-keyword{color:#e3c4ff;font-weight:600}.syntax-string{color:#bde899}
+.syntax-comment{color:#a3c6bb;font-style:italic}.syntax-number{color:#ffc38a}
+article{margin-block:1.6rem}small{color:#486354}
+</style>
+<title>TF-16-04 アタリとヒットを演出する</title><style>
+.review-shot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1rem}
+.review-shot-grid figure,.review-flow{margin:1rem 0;padding:.75rem;background:#eaf1eb;border-radius:.6rem}
+.review-shot-grid img{display:block;max-width:100%;height:auto}
+.review-flow ol{display:grid;gap:.55rem;padding:0 0 0 1.5rem;margin:.5rem 0}
+.review-flow li{background:#fff;padding:.3rem .65rem;border-radius:.35rem}
+.review-flow li+li{border-top:2px solid #2e6248}
+.review-code pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>TF-16-04 アタリとヒットを演出する</h1><small>基準 71a126e3c4e6 · feature/fishing-hit-effects</small>
+<section class="reader-guide" aria-labelledby="reader-guide-title">
+<h2 id="reader-guide-title">レビューはここから</h2><ol>
+<li>ゲージの目印がオレンジの範囲に入るまで待ちます。</li>
+<li>「今だ！」が表示されたらタップします。魚を釣り上げるまでに必要な成功回数はゲージ下で確認できます。</li>
+</ol></section>
+<h2>目的</h2><p>釣りのタップを押すタイミングと、その結果を水面の動きで伝えます。</p>
+<h2>変更前</h2><p>目印とオレンジの範囲を見て押し、成功すると連続成功の数が増えます。</p>
+<h2>変更後</h2><p>目印が範囲に入ると浮きが沈み、波紋と「今だ！」が出ます。途中のヒットでは「ヒット！」と光が出て、残りの回数が減ります。成功時は軽く振動し、最後のヒットは結果画面へ進みます。</p>
+<h2>受入条件</h2>
+<ul>
+<li>渓流の通常操作で、浮きと残り回数を表示し、タップボタンを操作できます。（検証 1）</li>
+<li>成功範囲の表示とタップ判定は同じ条件を参照します。成功と失敗の結果を従来のテストで確認します。（検証 1）</li>
+</ul>
+<section><h2>シミュレータの実画面</h2><p>iPhone 12 mini、iOS 26.2、日本語。今回の差分を適用したデバッグビルドを画面テスト中に撮影しました。</p><div class="review-shot-grid"><figure><img src="assets/tf-16-04/stream.png" alt="渓流で浮きと残りヒット数を確認した実画面です。"><figcaption>渓流で浮きと残りヒット数を確認した実画面です。</figcaption></figure></div></section><h2>コードの読み方</h2>
+<article><h3>タップの成功範囲を画面と判定で共有する</h3><figure class="review-flow"><figcaption>処理フロー（21〜24行）</figcaption><ol><li>目印の現在位置を得る</li><li>オレンジの範囲の両端を計算する</li><li>範囲内なら浮きにアタリを表示する</li></ol></figure><div class="review-pair"><div class="review-code"><small>Fising-Touch-Game/Presentation/Feature/Fishing/ViewModel/FishingState.swift L21–24</small><pre tabindex="0" aria-label="コメント付きコード"><code><span class="syntax-comment">      注釈: 成功範囲と目印の位置を比べる</span>
+<span class="line-number" aria-hidden="true">  21  </span>    var isInHitZone: Bool {
+<span class="line-number" aria-hidden="true">  22  </span>        let halfWidth = targetFish.hitZoneWidth / 2
+<span class="line-number" aria-hidden="true">  23  </span>        return (hitZoneCenter - halfWidth...hitZoneCenter + halfWidth).contains(barPosition)
+<span class="line-number" aria-hidden="true">  24  </span>    }</code></pre><details><summary>実コードを表示</summary><pre tabindex="0"><code><span class="line-number" aria-hidden="true">  21  </span>    var isInHitZone: Bool {
+<span class="line-number" aria-hidden="true">  22  </span>        let halfWidth = targetFish.hitZoneWidth / 2
+<span class="line-number" aria-hidden="true">  23  </span>        return (hitZoneCenter - halfWidth...hitZoneCenter + halfWidth).contains(barPosition)
+<span class="line-number" aria-hidden="true">  24  </span>    }</code></pre></details></div><section class="review-detail" aria-label="コードの説明"><p>オレンジの範囲の中心と幅から左右の端を計算します。現在の目印がその範囲に入ると、画面がアタリを表示し、その時点のタップが成功します。</p><h4>1行ずつ読む</h4><ol><li><strong>L21</strong> 画面と入力処理で使う判定を定義します。</li><li><strong>L22</strong> 成功範囲の幅を半分にし、中心から両端までの距離を求めます。</li><li><strong>L23</strong> 中心から左と右の端を求め、目印がその間か調べます。</li><li><strong>L24</strong> 成功範囲の判定を閉じます。</li></ol>
+<h4>何を実現するコードか</h4><p>アタリと成功判定を同時に切り替えます。</p>
+<h4>操作してから何が起きるか</h4><p>範囲の中心が0.6、幅が0.2なら、目印が0.5から0.7までの間にあると成功範囲です。</p>
+<h4>コードの書き方を読む</h4><p>閉区間の演算子 ... は両端を含む範囲を作ります。contains はその範囲に値が含まれるかを返します。</p>
+<h4>名前と値の意味</h4><p>hitZoneCenter は成功範囲の中心、hitZoneWidth は範囲の幅、barPosition は目印の現在位置です。</p>
+<h4>なぜこの作りにしたか</h4><p>画面用の判定とタップ用の判定を一つにすると、押しどきを伝える表示と成功条件が揃います。</p>
+<h4>確かめたこと</h4><p>既存のテストで成功・失敗時の釣果を確認し、画面テストで残り回数と操作ボタンを確認します。</p>
+</section></div></article>
+<h2>確認手順</h2>
+<ol>
+<li>渓流に入り、浮きとゲージの下に残り回数が表示されることを確認します。</li>
+<li>ゲージの目印が範囲に入ったときに押します。途中の成功では「ヒット！」と残り回数、最後の成功では結果画面を確認します。</li>
+<li>実機ではヒット時の短い振動と、設定で視差効果を減らしたときの表示も確認します。</li>
+</ol>
+<h2>検証結果</h2>
+<ul>
+<li>iPhone 12 miniシミュレータで単体テスト18件と画面テスト3件が成功しました。失敗とスキップはありません。</li>
+</ul>
+<h2>残る確認事項</h2>
+<ul>
+<li>短い振動と演出の体感は実機確認待ちです。</li>
+</ul>
+</main></body></html>

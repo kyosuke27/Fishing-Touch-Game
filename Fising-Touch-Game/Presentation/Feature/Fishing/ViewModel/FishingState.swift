@@ -16,4 +16,10 @@ struct FishingState: Equatable {
     var result: FishingResult?
     /// 実行中かどうか。
     var isRunning: Bool
+
+    /// 移動中の目印が成功範囲にあるか。表示とタップ判定で共通に使う。
+    var isInHitZone: Bool {
+        let halfWidth = targetFish.hitZoneWidth / 2
+        return (hitZoneCenter - halfWidth...hitZoneCenter + halfWidth).contains(barPosition)
+    }
 }

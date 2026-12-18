@@ -60,7 +60,11 @@ final class FishingSpotSelectionUITests: XCTestCase {
         let name = app.staticTexts["fishing.spot.name"]
         XCTAssertTrue(name.waitForExistence(timeout: 8))
         XCTAssertEqual(name.label, "渓流")
-        capture(app, name: "渓流の背景")
+        let remaining = app.staticTexts["fishing.hits.remaining"]
+        XCTAssertTrue(remaining.exists)
+        XCTAssertTrue(remaining.label.contains("あと"))
+        XCTAssertTrue(app.buttons["fishing.tap"].isHittable)
+        capture(app, name: "渓流の浮きと残りヒット数")
     }
 
     /// 初期状態では渓流は選択できず、図鑑の解放条件が分かる。

@@ -5,6 +5,8 @@ import SwiftUI
 struct FishingScreen: View {
     /// 画面を閉じるための環境値。
     @Environment(\.dismiss) private var dismiss
+    /// 画面の動きを減らす設定。
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 共通ストア。
     @ObservedObject private var store: GameSessionStore
     /// 今回選んだ釣り場。
@@ -13,6 +15,8 @@ struct FishingScreen: View {
     @StateObject private var viewModel: FishingScreenViewModel
     /// 再挑戦時に表示するインタースティシャル広告ViewModel。
     @StateObject private var interstitialViewModel = InterstitialViewModel()
+    /// ヒット直後の表示を短時間だけ点灯する。
+    @State private var showHit = false
     /// 前フレーム時刻。
     @State private var lastUpdate: Date?
     /// 餌未選択ダイアログ表示状態。
@@ -85,6 +89,19 @@ struct FishingScreen: View {
             }
         }
         .ignoresSafeArea()
+        .sensoryFeedback(.impact(weight: .light), trigger: viewModel.state.successCount) { previous, current in
+            current > previous
+        }
+        .task(id: viewModel.state.successCount) {
+            showHit = viewModel.state.successCount > 0
+            guard showHit else { return }
+            do {
+                try await Task.sleep(for: .milliseconds(320))
+                showHit = false
+            } catch {
+                // 再挑戦や次のヒットで取り消されたタスクは、現在の演出を消さない。
+            }
+        }
         .onReceive(timer) { date in
             // 前時刻からの変化値
             let delta = date.timeIntervalSince(lastUpdate ?? date)
@@ -174,12 +191,17 @@ struct FishingScreen: View {
     /// - Parameter size: 親画面の表示サイズ。
     /// - Returns: 釣り操作エリアView。
     private func fishingArea(size: CGSize) -> some View {
-        VStack(spacing: 26) {
-            VStack(spacing: 10) {
-                FishBadge(fish: viewModel.state.targetFish, size: 92, isHidden: true)
-            }
+        let state = viewModel.state
+        let hasBite = state.isRunning && state.isInHitZone
 
-            FishingHitBar(state: viewModel.state)
+        return VStack(spacing: 14) {
+            FishingBiteCue(hasBite: hasBite, showHit: showHit && state.isRunning)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: hasBite)
+
+            VStack(spacing: 4) {
+                FishingHitBar(state: state, isHighlighted: hasBite || (showHit && state.isRunning))
+                FishingHitProgress(required: state.targetFish.requiredHits, completed: state.successCount)
+            }
 
             Button {
                 viewModel.tap()
@@ -192,6 +214,8 @@ struct FishingScreen: View {
                     .background(.gray)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(Text("fishing.action.tap"))
+            .accessibilityIdentifier("fishing.tap")
             .disabled(viewModel.state.result != nil)
         }
     }
