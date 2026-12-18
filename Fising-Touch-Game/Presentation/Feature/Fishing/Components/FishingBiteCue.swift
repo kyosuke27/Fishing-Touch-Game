@@ -44,28 +44,12 @@ struct FishingBiteCue: View {
         }
     }
 
-    /// 水面に浮かぶ赤白の浮き。
+    /// 水面に浮かぶ赤白の浮きのイラスト。
     private var bobber: some View {
-        VStack(spacing: 0) {
-            Capsule()
-                .fill(Color(red: 0.22, green: 0.30, blue: 0.36))
-                .frame(width: 4, height: 12)
-            ZStack(alignment: .topLeading) {
-                VStack(spacing: 0) {
-                    LinearGradient(colors: [.red, .red.opacity(0.76)], startPoint: .bottom, endPoint: .top)
-                    Color.white
-                }
-                .frame(width: 34, height: 34)
-                .clipShape(Circle())
-                .overlay(Circle().strokeBorder(.black.opacity(0.22), lineWidth: 1))
-                Capsule()
-                    .fill(.white.opacity(0.8))
-                    .frame(width: 8, height: 4)
-                    .rotationEffect(.degrees(-35))
-                    .offset(x: 7, y: 7)
-            }
-            .shadow(color: .black.opacity(0.25), radius: 3, y: 2)
-        }
+        Image("FishingBobber")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 46, height: 48)
     }
 }
 

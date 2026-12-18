@@ -23,7 +23,7 @@ final class FishingSpotSelectionUITests: XCTestCase {
         let close = app.buttons["閉じる"].firstMatch
         XCTAssertTrue(close.isHittable)
         close.tap()
-        XCTAssertFalse(stream.exists)
+        XCTAssertTrue(stream.waitForNonExistence(timeout: 5))
 
         home.tap()
         XCTAssertTrue(stream.waitForExistence(timeout: 5))
