@@ -4,6 +4,8 @@ import SwiftUI
 struct FishingHitBar: View {
     /// 現在状態。
     let state: FishingState
+    /// アタリまたはヒット直後に成功範囲を光らせる。
+    var isHighlighted = false
     /// BaseBarの丸み分を除いた左右余白。
     private let horizontalInset: CGFloat = 10
     /// 移動バーの横幅。
@@ -36,6 +38,7 @@ struct FishingHitBar: View {
                     .frame(width: topBarWidth, height: barHeight / 3)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .clipped()
+                    .shadow(color: isHighlighted ? .yellow : .clear, radius: 8)
                     .offset(x: topBarX + horizontalInset, y: -4)
 
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -77,8 +80,7 @@ struct FishingHitBar: View {
     /// - Parameter playableWidth: 有効なバー横幅。
     /// - Returns: 移動バーのX座標。
     private func markerOffsetX(playableWidth: CGFloat) -> CGFloat {
-        let rawOffsetX = playableWidth * state.barPosition
-        return min(max(rawOffsetX, 0), playableWidth - markerWidth)
+        playableWidth * state.barPosition - markerWidth / 2
     }
 }
 

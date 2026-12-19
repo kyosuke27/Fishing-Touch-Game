@@ -58,13 +58,7 @@ final class FishingScreenViewModel: ObservableObject {
     func tap() {
         guard state.isRunning else { return }
 
-        // 左端
-        let lowerBound = state.hitZoneCenter - (state.targetFish.hitZoneWidth / 2)
-        // 右端
-        let upperBound = state.hitZoneCenter + (state.targetFish.hitZoneWidth / 2)
-
-        // barのポジション
-        guard (lowerBound...upperBound).contains(state.barPosition) else {
+        guard state.isInHitZone else {
             state.isRunning = false
             state.result = .failure(target: state.targetFish)
             return

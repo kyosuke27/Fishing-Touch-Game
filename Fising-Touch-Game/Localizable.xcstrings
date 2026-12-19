@@ -1,6 +1,70 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "fishing.action.tap": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap"
+          }
+        }
+      }
+    },
+    "fishing.feedback.bite": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今だ！"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now!"
+          }
+        }
+      }
+    },
+    "fishing.feedback.hit": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヒット！"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hit!"
+          }
+        }
+      }
+    },
+    "fishing.feedback.remaining %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あと %lld 回"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld hits left"
+          }
+        }
+      }
+    },
     "カジカ" : {
       "extractionState" : "manual",
       "localizations" : {
