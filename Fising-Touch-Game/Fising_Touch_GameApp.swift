@@ -33,30 +33,43 @@ struct Fising_Touch_GameApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView(repository: uiTestRepository)
-                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-                    // 画面テストはシステムの許可ダイアログと切り離す。
-                    guard !isInitialGameUITest else { return }
-                    ATTrackingManager.requestTrackingAuthorization { status in
-                        switch status {
-                        case .notDetermined:
-                            print("トラッキング許可の有無が未設定です")
-                            
-                        case .restricted:
-                            print("トラッキングが制限されています")
-                            
-                        case .denied:
-                            print("トラッキングが拒否されました")
-                            
-                        case .authorized:
-                            print("トラッキングが許可されました")
-                            
-                        @unknown default:
-                            print("不明な状態です")
-                        }
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--ui-test-fishing-result") {
+                FishingResultUITestScreen()
+            } else {
+                gameContent
+            }
+            #else
+            gameContent
+            #endif
+        }
+    }
+
+    /// 通常のゲーム画面と、起動時のトラッキング許可処理。
+    private var gameContent: some View {
+        ContentView(repository: uiTestRepository)
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                // 画面テストはシステムの許可ダイアログと切り離す。
+                guard !isInitialGameUITest else { return }
+                ATTrackingManager.requestTrackingAuthorization { status in
+                    switch status {
+                    case .notDetermined:
+                        print("トラッキング許可の有無が未設定です")
+
+                    case .restricted:
+                        print("トラッキングが制限されています")
+
+                    case .denied:
+                        print("トラッキングが拒否されました")
+
+                    case .authorized:
+                        print("トラッキングが許可されました")
+
+                    @unknown default:
+                        print("不明な状態です")
                     }
                 }
-        }
+            }
     }
 }
 

@@ -1,0 +1,108 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:auto;padding:1.2rem;max-width:90rem;background:#fafaf7;color:#23372e;
+font:1rem/1.75 system-ui;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.4}h2{margin-top:2rem;border-bottom:1px solid #cdd9ce}
+.reader-guide{border:1px solid #cdd9ce;border-radius:.6rem;background:#f0f6f0;padding:1rem 1.25rem}
+.reader-guide h2{margin-top:0}.reader-guide li+li{margin-top:.5rem}
+.review-pair{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.review-code{position:sticky;top:1rem;min-width:0}
+.review-code pre{background:#182b29;color:#f1f8f5;padding:1rem;border-radius:.6rem;
+margin:.45rem 0 0;max-height:calc(100vh - 5rem);overflow:auto;white-space:pre;overflow-wrap:normal}
+.review-detail{min-width:0}
+.review-detail h4{margin:1rem 0 .25rem}
+.review-detail p{margin:0;white-space:pre-wrap}
+@media(max-width:48rem){
+  body{padding:.85rem;font-size:1rem;line-height:1.8}
+  h1{font-size:1.45rem}
+  h2{font-size:1.25rem}
+  h3{font-size:1.12rem}
+  .reader-guide{padding:.85rem}
+  .review-pair{display:flex;flex-direction:column;gap:1rem;overflow:visible}
+  .review-code,.review-detail{position:static;width:100%;min-width:0;box-sizing:border-box}
+  .review-code pre{max-height:none;overflow-x:auto;overflow-y:visible;padding:.75rem;white-space:pre-wrap;overflow-wrap:anywhere}
+  .review-code code{font-size:.95rem;line-height:1.7}
+  .review-detail ol{padding-left:1.5rem}
+  .review-detail li{margin-bottom:.65rem}
+  img{max-width:100%;height:auto}
+}
+code{font: .92rem/1.7 monospace}
+.line-number{user-select:none;color:#a3c6bb}
+.syntax-keyword{color:#e3c4ff;font-weight:600}.syntax-string{color:#bde899}
+.syntax-comment{color:#a3c6bb;font-style:italic}.syntax-number{color:#ffc38a}
+article{margin-block:1.6rem}small{color:#486354}
+</style>
+<title>TF-16-05 釣果リザルトを刷新する</title><style>
+.review-shot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1rem}
+.review-shot-grid figure,.review-flow{margin:1rem 0;padding:.75rem;background:#eaf1eb;border-radius:.6rem}
+.review-shot-grid img{display:block;max-width:100%;height:auto}
+.review-flow ol{display:grid;gap:.55rem;padding:0 0 0 1.5rem;margin:.5rem 0}
+.review-flow li{background:#fff;padding:.3rem .65rem;border-radius:.35rem}
+.review-flow li+li{border-top:2px solid #2e6248}
+.review-code pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>TF-16-05 釣果リザルトを刷新する</h1><small>基準 71a126e3c4e6 · feature/fishing-result-refresh</small>
+<section class="reader-guide" aria-labelledby="reader-guide-title">
+<h2 id="reader-guide-title">レビューはここから</h2><ol>
+<li>魚を釣り上げると、魚、重さと報酬、図鑑バッジの順に現れます。</li>
+<li>もう一度で同じ釣り場に再挑戦し、釣り場を出るでホームへ戻ります。</li>
+</ol></section>
+<h2>目的</h2><p>釣れた魚を大きく見せ、報酬と次の操作を見つけやすくします。</p>
+<h2>変更前</h2><p>小さな丸い魚バッジの下に重量、報酬、図鑑状態、記録を行ごとに表示していました。</p>
+<h2>変更後</h2><p>魚のイラストを中央に大きく表示し、重さと獲得コインを横に並べます。初釣果には「図鑑に登録！」を表示し、登録済みの魚が自己記録を更新した場合は「ベスト更新」を表示します。</p>
+<h2>受入条件</h2>
+<ul>
+<li>未登録の魚を釣った結果に、魚名、重さ、報酬と図鑑登録のバッジが表示されます。（検証 1）</li>
+<li>登録済みの魚では、自己ベストを更新したときに記録を表示します。（検証 1）</li>
+<li>失敗時は逃げられたことを表示し、もう一度と釣り場を出るの操作が選べます。（検証 1）</li>
+</ul>
+<section><h2>シミュレータの実画面</h2><p>iPhone 12 mini、iOS 26.2、日本語。今回の差分を適用したデバッグビルドを画面テスト中に撮影しました。</p><div class="review-shot-grid"><figure><img src="assets/tf-16-05/result.png" alt="ニジマスを初めて釣った結果を、実際の画面コンポーネントで表示しました。"><figcaption>ニジマスを初めて釣った結果を、実際の画面コンポーネントで表示しました。</figcaption></figure></div></section><h2>コードの読み方</h2>
+<article><h3>魚から図鑑バッジまで順に出す</h3><figure class="review-flow"><figcaption>処理フロー（202〜214行）</figcaption><ol><li>成功結果で魚を表示する</li><li>110ミリ秒後に重さとコインを表示する</li><li>さらに110ミリ秒後に初釣果バッジを表示する</li></ol></figure><div class="review-pair"><div class="review-code"><small>Fising-Touch-Game/Presentation/Feature/Fishing/Components/ResultOverlay.swift L202–214</small><pre tabindex="0" aria-label="コメント付きコード"><code><span class="syntax-comment">      注釈: 成功した結果で短い表示演出を再生する</span>
+<span class="line-number" aria-hidden="true"> 202  </span>    private func revealResult() async {
+<span class="line-number" aria-hidden="true"> 203  </span>        guard case .success = result, !reduceMotion else { return }
+<span class="line-number" aria-hidden="true"> 204  </span>        showFish = false
+<span class="line-number" aria-hidden="true"> 205  </span>        showStats = false
+<span class="line-number" aria-hidden="true"> 206  </span>        showDiscovery = false
+<span class="line-number" aria-hidden="true"> 207  </span>        withAnimation(.easeOut(duration: 0.18)) { showFish = true }
+<span class="line-number" aria-hidden="true"> 208  </span>        do {
+<span class="line-number" aria-hidden="true"> 209  </span>            try await Task.sleep(for: .milliseconds(110))
+<span class="line-number" aria-hidden="true"> 210  </span>            withAnimation(.easeOut(duration: 0.16)) { showStats = true }
+<span class="line-number" aria-hidden="true"> 211  </span>            try await Task.sleep(for: .milliseconds(110))
+<span class="line-number" aria-hidden="true"> 212  </span>            withAnimation(.easeOut(duration: 0.16)) { showDiscovery = true }
+<span class="line-number" aria-hidden="true"> 213  </span>        } catch {
+<span class="line-number" aria-hidden="true"> 214  </span>            // 結果画面を閉じたときは途中の演出を終了する。</code></pre><details><summary>実コードを表示</summary><pre tabindex="0"><code><span class="line-number" aria-hidden="true"> 202  </span>    private func revealResult() async {
+<span class="line-number" aria-hidden="true"> 203  </span>        guard case .success = result, !reduceMotion else { return }
+<span class="line-number" aria-hidden="true"> 204  </span>        showFish = false
+<span class="line-number" aria-hidden="true"> 205  </span>        showStats = false
+<span class="line-number" aria-hidden="true"> 206  </span>        showDiscovery = false
+<span class="line-number" aria-hidden="true"> 207  </span>        withAnimation(.easeOut(duration: 0.18)) { showFish = true }
+<span class="line-number" aria-hidden="true"> 208  </span>        do {
+<span class="line-number" aria-hidden="true"> 209  </span>            try await Task.sleep(for: .milliseconds(110))
+<span class="line-number" aria-hidden="true"> 210  </span>            withAnimation(.easeOut(duration: 0.16)) { showStats = true }
+<span class="line-number" aria-hidden="true"> 211  </span>            try await Task.sleep(for: .milliseconds(110))
+<span class="line-number" aria-hidden="true"> 212  </span>            withAnimation(.easeOut(duration: 0.16)) { showDiscovery = true }
+<span class="line-number" aria-hidden="true"> 213  </span>        } catch {
+<span class="line-number" aria-hidden="true"> 214  </span>            // 結果画面を閉じたときは途中の演出を終了する。</code></pre></details></div><section class="review-detail" aria-label="コードの説明"><p>結果を表示した直後に魚を出し、110ミリ秒ずつ間を空けて重さと報酬、初釣果のバッジを続けて表示します。</p><h4>1行ずつ読む</h4><ol><li><strong>L202</strong> 表示演出の処理を定義します。</li><li><strong>L203</strong> 成功結果かつ動きを減らす設定が無効の場合に演出を進めます。</li><li><strong>L204</strong> 魚の表示を初期状態に戻します。</li><li><strong>L205</strong> 重さと報酬の表示を初期状態に戻します。</li><li><strong>L206</strong> 図鑑バッジの表示を初期状態に戻します。</li><li><strong>L207</strong> 魚を表示して拡大とフェードインを実行します。</li><li><strong>L208</strong> 表示の待機と、取り消された場合の処理を分けます。</li><li><strong>L209</strong> 重さと報酬を出すまで110ミリ秒待機します。</li><li><strong>L210</strong> 重さと報酬をフェードインします。</li><li><strong>L211</strong> バッジを出すまで110ミリ秒待機します。</li><li><strong>L212</strong> 初釣果のバッジを表示する状態にします。</li><li><strong>L213</strong> 処理が取り消されたときに入る分岐です。</li><li><strong>L214</strong> 画面を閉じた場合は以降の演出を行いません。</li></ol>
+<h4>何を実現するコードか</h4><p>結果を開いたときに順に表示します。動きを減らす設定ではすぐに全項目を表示します。</p>
+<h4>操作してから何が起きるか</h4><p>成功結果で魚を表示してから2回待機し、数値とバッジを順に表示します。</p>
+<h4>コードの書き方を読む</h4><p>Task.sleep はメインスレッドを占有せず、指定時間が過ぎるまで後続処理を待ちます。withAnimation は状態が変わった部分にアニメーションを付けます。</p>
+<h4>名前と値の意味</h4><p>showFish は魚、showStats は重さと報酬、showDiscovery は初釣果のバッジの表示状態です。</p>
+<h4>なぜこの作りにしたか</h4><p>最初に魚へ視線が向き、そのあとで数字と初釣果を読み取れる順番にしています。</p>
+<h4>確かめたこと</h4><p>画面テストは表示の完了後に文字とボタンを確認します。</p>
+</section></div></article>
+<h2>確認手順</h2>
+<ol>
+<li>実画面ではニジマス0.84 kgの初釣果を使い、獲得コインと図鑑登録の位置を確認します。</li>
+<li>登録済みの記録更新と逃げられた場合の表示は、画面テストで確認します。</li>
+<li>実際に釣って、魚が出てから報酬とバッジが続くテンポと、再挑戦の操作を実機で確認します。</li>
+</ol>
+<h2>検証結果</h2>
+<ul>
+<li>iPhone 12 miniシミュレータで単体テスト18件と画面テスト2件が成功しました。</li>
+</ul>
+<h2>残る確認事項</h2>
+<ul>
+<li>iPhone実機で演出のテンポと広告を挟む再挑戦は確認待ちです。</li>
+</ul>
+</main></body></html>

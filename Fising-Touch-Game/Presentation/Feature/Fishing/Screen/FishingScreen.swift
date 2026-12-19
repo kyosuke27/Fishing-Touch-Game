@@ -42,6 +42,7 @@ struct FishingScreen: View {
         GeometryReader { geometry in
             ZStack(alignment: .bottom) {
                 fishingBackground(size: geometry.size)
+                    .accessibilityHidden(true)
 
                 VStack(spacing: 22) {
                     header
@@ -59,9 +60,11 @@ struct FishingScreen: View {
                 .padding(.bottom, adOverlayReservedHeight(safeAreaBottom: geometry.safeAreaInsets.bottom))
                 .frame(width: geometry.size.width, alignment: .topLeading)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .accessibilityHidden(viewModel.state.result != nil)
 
                 AdmobAnchoredBannerView(width: geometry.size.width)
                     .padding(.bottom, adOverlayBottomPadding(safeAreaBottom: geometry.safeAreaInsets.bottom))
+                    .accessibilityHidden(viewModel.state.result != nil)
 
                 if let result = viewModel.state.result {
                     ResultOverlay(
