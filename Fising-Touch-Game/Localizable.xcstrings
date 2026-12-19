@@ -1,6 +1,38 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "fishing.result.discovered": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "図鑑に登録！"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added to the collection!"
+          }
+        }
+      }
+    },
+    "fishing.result.leave": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "釣り場を出る"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave fishing spot"
+          }
+        }
+      }
+    },
     "カジカ" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -562,7 +594,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もう一度釣る"
+            "value" : "もう一度"
           }
         }
       }
