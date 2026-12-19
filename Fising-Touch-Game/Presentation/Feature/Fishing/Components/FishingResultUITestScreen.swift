@@ -17,6 +17,7 @@ struct FishingResultUITestScreen: View {
                     .ignoresSafeArea()
                     .accessibilityHidden(true)
                 if let result {
+                    // 再挑戦を押したら、次の操作も確認できるよう失敗の結果へ切り替える。
                     ResultOverlay(result: result, onRetry: {
                         self.result = .failure(target: GameMaster.streamFish[0])
                     }, onClose: {

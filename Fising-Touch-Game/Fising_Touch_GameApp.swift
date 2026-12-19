@@ -34,6 +34,7 @@ struct Fising_Touch_GameApp: App {
     var body: some Scene {
         WindowGroup {
             #if DEBUG
+            // リザルトの画面テストは、魚を釣る操作を経ずに同じ表示から始める。
             if ProcessInfo.processInfo.arguments.contains("--ui-test-fishing-result") {
                 FishingResultUITestScreen()
             } else {

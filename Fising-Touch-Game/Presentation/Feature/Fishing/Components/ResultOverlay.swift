@@ -20,8 +20,10 @@ struct ResultOverlay: View {
 
     var body: some View {
         GeometryReader { geometry in
+            // 結果が画面に収まらないときは、下の操作ボタンまで縦にスクロールできる。
             ScrollView {
                 VStack(spacing: 14) {
+                    // 釣りの結果はここへ渡される。成功時だけ魚と報酬を表示する。
                     switch result {
                     case let .success(catchRecord, isNewRecord, isNewFish):
                         successContent(catchRecord, isNewRecord: isNewRecord, isNewFish: isNewFish)
@@ -47,10 +49,12 @@ struct ResultOverlay: View {
                         .shadow(color: .black.opacity(0.25), radius: 14, y: 8)
                 }
                 .padding(16)
+                // カードが収まる高さでは中央に置き、長いときは内容に合わせて高さが伸びる。
                 .frame(maxWidth: .infinity, minHeight: geometry.size.height)
             }
         }
         .background { Color.black.opacity(0.40).ignoresSafeArea() }
+        // 結果が切り替わると、新しい結果の演出を開始する。前の演出は取り消される。
         .task(id: result) {
             await revealResult()
         }
@@ -68,6 +72,7 @@ struct ResultOverlay: View {
                 .foregroundStyle(Color(red: 0.02, green: 0.30, blue: 0.69))
                 .accessibilityAddTraits(.isHeader)
 
+            // 釣果に保存した魚IDで、アプリに入っている魚のイラストを探す。
             Image(GameMaster.fish(id: record.fishId)?.displayImageName ?? "Fish")
                 .resizable()
                 .scaledToFit()
@@ -91,6 +96,7 @@ struct ResultOverlay: View {
                 .multilineTextAlignment(.center)
             RarityStars(rarity: record.rarity)
 
+            // 初釣果と自己ベストが同時に成立した場合は、図鑑バッジを優先する。
             if isNewFish {
                 Label("fishing.result.discovered", systemImage: "book.fill")
                     .font(.headline.bold())
@@ -116,6 +122,7 @@ struct ResultOverlay: View {
     /// - Parameter record: 重さと獲得コインを表示する釣果。
     /// - Returns: 横並びの集計と、文字サイズが大きい場合の縦並び。
     private func stats(_ record: CaughtFish) -> some View {
+        // 横並びを先に試し、文字拡大などで収まらなければ縦並びを使う。
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 14) {
                 weight(record)
@@ -168,6 +175,7 @@ struct ResultOverlay: View {
     /// 再挑戦を強調し、釣り場を出る操作をその下に置く。
     private var actionButtons: some View {
         VStack(spacing: 7) {
+            // 餌の消費や再開処理は、呼び出し元が渡した onRetry が担当する。
             Button(action: onRetry) {
                 Text("fishing.result.retry")
                     .font(.system(.title3, design: .rounded, weight: .black))
@@ -200,10 +208,13 @@ struct ResultOverlay: View {
 
     /// 魚、重さと報酬、初釣果の順に短く表示する。
     private func revealResult() async {
+        // 失敗時は演出する釣果がない。動きを減らす設定では、各表示がすぐ見える。
         guard case .success = result, !reduceMotion else { return }
+        // 表示領域を確保したまま、各項目の見せ方を初期状態に戻す。
         showFish = false
         showStats = false
         showDiscovery = false
+        // 最初に魚を出す。その後、110ミリ秒ずつずらして数字と図鑑バッジを出す。
         withAnimation(.easeOut(duration: 0.18)) { showFish = true }
         do {
             try await Task.sleep(for: .milliseconds(110))

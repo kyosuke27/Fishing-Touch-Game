@@ -47,6 +47,7 @@ article{margin-block:1.6rem}small{color:#486354}
 <h2 id="reader-guide-title">レビューはここから</h2><ol>
 <li>魚を釣り上げると、魚、重さと報酬、図鑑バッジの順に現れます。</li>
 <li>もう一度で同じ釣り場に再挑戦し、釣り場を出るでホームへ戻ります。</li>
+<li>コードでは、ResultOverlay の結果の分岐、successContent の図鑑バッジ、revealResult の表示順を追うと画面と対応づけられます。</li>
 </ol></section>
 <h2>目的</h2><p>釣れた魚を大きく見せ、報酬と次の操作を見つけやすくします。</p>
 <h2>変更前</h2><p>小さな丸い魚バッジの下に重量、報酬、図鑑状態、記録を行ごとに表示していました。</p>
@@ -58,32 +59,38 @@ article{margin-block:1.6rem}small{color:#486354}
 <li>失敗時は逃げられたことを表示し、もう一度と釣り場を出るの操作が選べます。（検証 1）</li>
 </ul>
 <section><h2>シミュレータの実画面</h2><p>iPhone 12 mini、iOS 26.2、日本語。今回の差分を適用したデバッグビルドを画面テスト中に撮影しました。</p><div class="review-shot-grid"><figure><img src="assets/tf-16-05/result.png" alt="ニジマスを初めて釣った結果を、実際の画面コンポーネントで表示しました。"><figcaption>ニジマスを初めて釣った結果を、実際の画面コンポーネントで表示しました。</figcaption></figure></div></section><h2>コードの読み方</h2>
-<article><h3>魚から図鑑バッジまで順に出す</h3><figure class="review-flow"><figcaption>処理フロー（202〜214行）</figcaption><ol><li>成功結果で魚を表示する</li><li>110ミリ秒後に重さとコインを表示する</li><li>さらに110ミリ秒後に初釣果バッジを表示する</li></ol></figure><div class="review-pair"><div class="review-code"><small>Fising-Touch-Game/Presentation/Feature/Fishing/Components/ResultOverlay.swift L202–214</small><pre tabindex="0" aria-label="コメント付きコード"><code><span class="syntax-comment">      注釈: 成功した結果で短い表示演出を再生する</span>
-<span class="line-number" aria-hidden="true"> 202  </span>    private func revealResult() async {
-<span class="line-number" aria-hidden="true"> 203  </span>        guard case .success = result, !reduceMotion else { return }
-<span class="line-number" aria-hidden="true"> 204  </span>        showFish = false
-<span class="line-number" aria-hidden="true"> 205  </span>        showStats = false
-<span class="line-number" aria-hidden="true"> 206  </span>        showDiscovery = false
-<span class="line-number" aria-hidden="true"> 207  </span>        withAnimation(.easeOut(duration: 0.18)) { showFish = true }
-<span class="line-number" aria-hidden="true"> 208  </span>        do {
-<span class="line-number" aria-hidden="true"> 209  </span>            try await Task.sleep(for: .milliseconds(110))
-<span class="line-number" aria-hidden="true"> 210  </span>            withAnimation(.easeOut(duration: 0.16)) { showStats = true }
-<span class="line-number" aria-hidden="true"> 211  </span>            try await Task.sleep(for: .milliseconds(110))
-<span class="line-number" aria-hidden="true"> 212  </span>            withAnimation(.easeOut(duration: 0.16)) { showDiscovery = true }
-<span class="line-number" aria-hidden="true"> 213  </span>        } catch {
-<span class="line-number" aria-hidden="true"> 214  </span>            // 結果画面を閉じたときは途中の演出を終了する。</code></pre><details><summary>実コードを表示</summary><pre tabindex="0"><code><span class="line-number" aria-hidden="true"> 202  </span>    private func revealResult() async {
-<span class="line-number" aria-hidden="true"> 203  </span>        guard case .success = result, !reduceMotion else { return }
-<span class="line-number" aria-hidden="true"> 204  </span>        showFish = false
-<span class="line-number" aria-hidden="true"> 205  </span>        showStats = false
-<span class="line-number" aria-hidden="true"> 206  </span>        showDiscovery = false
-<span class="line-number" aria-hidden="true"> 207  </span>        withAnimation(.easeOut(duration: 0.18)) { showFish = true }
-<span class="line-number" aria-hidden="true"> 208  </span>        do {
-<span class="line-number" aria-hidden="true"> 209  </span>            try await Task.sleep(for: .milliseconds(110))
-<span class="line-number" aria-hidden="true"> 210  </span>            withAnimation(.easeOut(duration: 0.16)) { showStats = true }
-<span class="line-number" aria-hidden="true"> 211  </span>            try await Task.sleep(for: .milliseconds(110))
-<span class="line-number" aria-hidden="true"> 212  </span>            withAnimation(.easeOut(duration: 0.16)) { showDiscovery = true }
-<span class="line-number" aria-hidden="true"> 213  </span>        } catch {
-<span class="line-number" aria-hidden="true"> 214  </span>            // 結果画面を閉じたときは途中の演出を終了する。</code></pre></details></div><section class="review-detail" aria-label="コードの説明"><p>結果を表示した直後に魚を出し、110ミリ秒ずつ間を空けて重さと報酬、初釣果のバッジを続けて表示します。</p><h4>1行ずつ読む</h4><ol><li><strong>L202</strong> 表示演出の処理を定義します。</li><li><strong>L203</strong> 成功結果かつ動きを減らす設定が無効の場合に演出を進めます。</li><li><strong>L204</strong> 魚の表示を初期状態に戻します。</li><li><strong>L205</strong> 重さと報酬の表示を初期状態に戻します。</li><li><strong>L206</strong> 図鑑バッジの表示を初期状態に戻します。</li><li><strong>L207</strong> 魚を表示して拡大とフェードインを実行します。</li><li><strong>L208</strong> 表示の待機と、取り消された場合の処理を分けます。</li><li><strong>L209</strong> 重さと報酬を出すまで110ミリ秒待機します。</li><li><strong>L210</strong> 重さと報酬をフェードインします。</li><li><strong>L211</strong> バッジを出すまで110ミリ秒待機します。</li><li><strong>L212</strong> 初釣果のバッジを表示する状態にします。</li><li><strong>L213</strong> 処理が取り消されたときに入る分岐です。</li><li><strong>L214</strong> 画面を閉じた場合は以降の演出を行いません。</li></ol>
+<article><h3>魚から図鑑バッジまで順に出す</h3><figure class="review-flow"><figcaption>処理フロー（210〜225行）</figcaption><ol><li>成功結果で魚を表示する</li><li>110ミリ秒後に重さとコインを表示する</li><li>さらに110ミリ秒後に初釣果バッジを表示する</li></ol></figure><div class="review-pair"><div class="review-code"><small>Fising-Touch-Game/Presentation/Feature/Fishing/Components/ResultOverlay.swift L210–225</small><pre tabindex="0" aria-label="コメント付きコード"><code><span class="syntax-comment">      注釈: 成功した結果で短い表示演出を再生する</span>
+<span class="line-number" aria-hidden="true"> 210  </span>    private func revealResult() async {
+<span class="line-number" aria-hidden="true"> 211  </span>        // 失敗時は演出する釣果がない。動きを減らす設定では、各表示がすぐ見える。
+<span class="line-number" aria-hidden="true"> 212  </span>        guard case .success = result, !reduceMotion else { return }
+<span class="line-number" aria-hidden="true"> 213  </span>        // 表示領域を確保したまま、各項目の見せ方を初期状態に戻す。
+<span class="line-number" aria-hidden="true"> 214  </span>        showFish = false
+<span class="line-number" aria-hidden="true"> 215  </span>        showStats = false
+<span class="line-number" aria-hidden="true"> 216  </span>        showDiscovery = false
+<span class="line-number" aria-hidden="true"> 217  </span>        // 最初に魚を出す。その後、110ミリ秒ずつずらして数字と図鑑バッジを出す。
+<span class="line-number" aria-hidden="true"> 218  </span>        withAnimation(.easeOut(duration: 0.18)) { showFish = true }
+<span class="line-number" aria-hidden="true"> 219  </span>        do {
+<span class="line-number" aria-hidden="true"> 220  </span>            try await Task.sleep(for: .milliseconds(110))
+<span class="line-number" aria-hidden="true"> 221  </span>            withAnimation(.easeOut(duration: 0.16)) { showStats = true }
+<span class="line-number" aria-hidden="true"> 222  </span>            try await Task.sleep(for: .milliseconds(110))
+<span class="line-number" aria-hidden="true"> 223  </span>            withAnimation(.easeOut(duration: 0.16)) { showDiscovery = true }
+<span class="line-number" aria-hidden="true"> 224  </span>        } catch {
+<span class="line-number" aria-hidden="true"> 225  </span>            // 結果画面を閉じたときは途中の演出を終了する。</code></pre><details><summary>実コードを表示</summary><pre tabindex="0"><code><span class="line-number" aria-hidden="true"> 210  </span>    private func revealResult() async {
+<span class="line-number" aria-hidden="true"> 211  </span>        // 失敗時は演出する釣果がない。動きを減らす設定では、各表示がすぐ見える。
+<span class="line-number" aria-hidden="true"> 212  </span>        guard case .success = result, !reduceMotion else { return }
+<span class="line-number" aria-hidden="true"> 213  </span>        // 表示領域を確保したまま、各項目の見せ方を初期状態に戻す。
+<span class="line-number" aria-hidden="true"> 214  </span>        showFish = false
+<span class="line-number" aria-hidden="true"> 215  </span>        showStats = false
+<span class="line-number" aria-hidden="true"> 216  </span>        showDiscovery = false
+<span class="line-number" aria-hidden="true"> 217  </span>        // 最初に魚を出す。その後、110ミリ秒ずつずらして数字と図鑑バッジを出す。
+<span class="line-number" aria-hidden="true"> 218  </span>        withAnimation(.easeOut(duration: 0.18)) { showFish = true }
+<span class="line-number" aria-hidden="true"> 219  </span>        do {
+<span class="line-number" aria-hidden="true"> 220  </span>            try await Task.sleep(for: .milliseconds(110))
+<span class="line-number" aria-hidden="true"> 221  </span>            withAnimation(.easeOut(duration: 0.16)) { showStats = true }
+<span class="line-number" aria-hidden="true"> 222  </span>            try await Task.sleep(for: .milliseconds(110))
+<span class="line-number" aria-hidden="true"> 223  </span>            withAnimation(.easeOut(duration: 0.16)) { showDiscovery = true }
+<span class="line-number" aria-hidden="true"> 224  </span>        } catch {
+<span class="line-number" aria-hidden="true"> 225  </span>            // 結果画面を閉じたときは途中の演出を終了する。</code></pre></details></div><section class="review-detail" aria-label="コードの説明"><p>結果を表示した直後に魚を出し、110ミリ秒ずつ間を空けて重さと報酬、初釣果のバッジを続けて表示します。</p><h4>1行ずつ読む</h4><ol><li><strong>L210</strong> 表示演出の処理を定義します。</li><li><strong>L211</strong> 失敗時は演出する釣果がない。動きを減らす設定では、各表示がすぐ見える。</li><li><strong>L212</strong> 成功結果かつ動きを減らす設定が無効の場合に演出を進めます。</li><li><strong>L213</strong> 表示領域を確保したまま、各項目の見せ方を初期状態に戻す。</li><li><strong>L214</strong> 魚の表示を初期状態に戻します。</li><li><strong>L215</strong> 重さと報酬の表示を初期状態に戻します。</li><li><strong>L216</strong> 図鑑バッジの表示を初期状態に戻します。</li><li><strong>L217</strong> 最初に魚を出す。その後、110ミリ秒ずつずらして数字と図鑑バッジを出す。</li><li><strong>L218</strong> 魚を表示して拡大とフェードインを実行します。</li><li><strong>L219</strong> 表示の待機と、取り消された場合の処理を分けます。</li><li><strong>L220</strong> 重さと報酬を出すまで110ミリ秒待機します。</li><li><strong>L221</strong> 重さと報酬をフェードインします。</li><li><strong>L222</strong> バッジを出すまで110ミリ秒待機します。</li><li><strong>L223</strong> 初釣果のバッジを表示する状態にします。</li><li><strong>L224</strong> 処理が取り消されたときに入る分岐です。</li><li><strong>L225</strong> 画面を閉じた場合は以降の演出を行いません。</li></ol>
 <h4>何を実現するコードか</h4><p>結果を開いたときに順に表示します。動きを減らす設定ではすぐに全項目を表示します。</p>
 <h4>操作してから何が起きるか</h4><p>成功結果で魚を表示してから2回待機し、数値とバッジを順に表示します。</p>
 <h4>コードの書き方を読む</h4><p>Task.sleep はメインスレッドを占有せず、指定時間が過ぎるまで後続処理を待ちます。withAnimation は状態が変わった部分にアニメーションを付けます。</p>

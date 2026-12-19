@@ -60,6 +60,7 @@ struct FishingScreen: View {
                 .padding(.bottom, adOverlayReservedHeight(safeAreaBottom: geometry.safeAreaInsets.bottom))
                 .frame(width: geometry.size.width, alignment: .topLeading)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                // 結果を表示している間は、VoiceOverで背後の釣り操作へ移動しないようにする。
                 .accessibilityHidden(viewModel.state.result != nil)
 
                 AdmobAnchoredBannerView(width: geometry.size.width)
